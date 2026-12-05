@@ -1,0 +1,13 @@
+# Secrets: never commit these
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv-lab/
+
+# OS
+.DS_Store
