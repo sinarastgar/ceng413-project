@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>{{ app_name }}</h1>
+    <p>Track requirements, sprints and tests in one place.</p>
+  </header>
+  <main>
+    <section class="flow">
+      <span>Project</span><span>Epic</span><span>Requirement</span>
+      <span>Sprint</span><span>Test case</span><span>Result</span>
+    </section>
+    <p class="note">First version. Screens for projects, requirements and tests come next.</p>
+  </main>
+  <footer>CEng413 Software Quality Standards · Term project</footer>
+</body>
+</html>

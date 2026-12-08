@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# The least the pipeline needs: read the code.
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install tools
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Unit tests (pytest)
+        run: pytest -q
+
+      - name: SAST (bandit)
+        run: bandit -r app wsgi.py gunicorn.conf.py -ll -q
+
+      - name: Dependencies (pip-audit)
+        run: pip-audit -r requirements.txt
+
+      - name: Secrets (detect-secrets)
+        run: git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
+
+      - name: Dockerfile builds
+        run: docker build -t qualitytrack:ci .

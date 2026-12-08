@@ -1,0 +1,166 @@
+# CEng413 Term Project: Plan
+
+**Product:** a tracker for requirements, sprints and tests, published on VibeHub.
+**Type:** individual project · **Presentation:** Tuesday 22 December 2026
+**Source:** `TermProject.pptx` and `sample-prompt.md` in the instructor's repo
+(`github.com/mehmet-kahraman/okan-uni-ceng413`, folder `Term Project`).
+
+> The slides only name the five feature blocks and their FR ranges. The FR split
+> below is my reading of them. Check it against the rest of the 1 December class
+> recording and fix any FR that differs.
+
+---
+
+## 1. Tech stack (suggested)
+
+| Part | Choice | Why |
+| --- | --- | --- |
+| Language / web | Python 3.13 + Flask, server-rendered HTML (Jinja) | You already built a Flask + PostgreSQL app in HW-2. The course labs use Python tools. |
+| Database | PostgreSQL from VibeHub (`DATABASE_URL`) | Rule: stateless app, data in a VibeHub database |
+| Tests | pytest | Course tool. The status rules make good unit tests. |
+| Lint | ruff | Fast, one tool |
+| Security | bandit (SAST), pip-audit (dependencies), detect-secrets (secrets) | The same three checks as the Week 8 lab |
+| Container | `python:3.13-slim` (pinned), non-root user, `HEALTHCHECK` | Rules from Weeks 4–8 |
+| Pipeline | `.github/workflows/ci.yml` + the VibeHub build | "Unit tests and a pipeline with a security check" |
+
+Live status: the status is **computed when the page is read** (never stored), and the
+board refreshes itself every few seconds. Once QA saves a result, the requirement and
+the sprint show it.
+
+---
+
+## 2. Data model
+
+```
+Project ─┬─ Epic (priority) ─── Requirement (acceptance criteria)
+         │                          │
+         └─ Sprint (state) ─────────┤  (sprint ⇄ requirement, many-to-many)
+                                    │
+                               TestCase ─── TestStep (order)
+                                    │
+                               TestRun ─── StepResult (pass/fail, note, evidence)
+```
+
+- `Project`: name, description, archived
+- `Epic`: project, title, priority (High / Medium / Low)
+- `Requirement`: epic, code (FR-x), title, description, acceptance criteria
+- `Sprint`: project, name, start/end, state (Planned → Active → Closed)
+- `TestCase`: requirement, title, preconditions
+- `TestStep`: test case, order, action, expected result
+- `TestRun`: test case, who, when → `StepResult` per step
+
+---
+
+## 3. Features (FR-01 to FR-24)
+
+**Block A · Project and epic**
+- FR-01 Create a project
+- FR-02 Edit / archive a project
+- FR-03 Create an epic with a priority
+- FR-04 Edit / archive an epic
+
+**Block B · Requirements**
+- FR-05 Create a functional requirement under an epic
+- FR-06 Edit a requirement and its acceptance criteria
+- FR-07 Filter requirements (epic, priority, status, sprint)
+- FR-08 Show the tests linked to a requirement
+
+**Block C · Test cases**
+- FR-09 Create a test case linked to a requirement
+- FR-10 Add ordered steps (action + expected result)
+- FR-11 Reorder / edit / delete steps
+- FR-12 Edit a test case
+- FR-13 Copy a test case (with its steps)
+
+**Block D · Sprint**
+- FR-14 Create a sprint
+- FR-15 Add requirements to a sprint
+- FR-16 Remove requirements from a sprint
+- FR-17 Sprint states: Planned → Active → Closed
+
+**Block E · Execution and live status**
+- FR-18 Run a test: set pass / fail for each step
+- FR-19 Add a note (evidence) to a step result
+- FR-20 Test status derived from its steps
+- FR-21 Requirement status derived from its tests
+- FR-22 Sprint progress derived from its requirements
+- FR-23 Sprint board (columns by status) that updates live
+- FR-24 Run history per test case
+
+### Core logic (write these unit tests first)
+
+```python
+def test_status(step_results):          # one run of one test case
+    if any(r == "fail" for r in step_results): return "failed"
+    if step_results and all(r == "pass" for r in step_results): return "passed"
+    return "not_run"
+
+def requirement_status(test_statuses):  # latest run of each linked test
+    if any(s == "failed" for s in test_statuses): return "failed"
+    if test_statuses and all(s == "passed" for s in test_statuses): return "verified"
+    return "waiting"                    # some tests have not run (or none yet)
+```
+
+---
+
+## 4. Engineering checklist (graded rules)
+
+- [ ] Stateless app; all data in the VibeHub database
+- [ ] Dockerfile: pinned base image, non-root `USER`, `EXPOSE`, `HEALTHCHECK`
+- [ ] All keys and settings from environment variables; `.env*` in `.gitignore` and `.dockerignore`
+- [ ] Secret scan in the pipeline (detect-secrets)
+- [ ] `/healthz` (and `/readyz`) return 200; resource limits set on VibeHub
+- [ ] Unit tests + pipeline: lint → test → bandit → pip-audit → detect-secrets
+- [ ] README: how to run it locally and with Docker
+- [ ] `AI-LOG.md`: tool, task, what you changed, at least one mistake the AI made
+- [ ] You can explain every line (the instructor may pick a file in the demo)
+
+---
+
+## 5. Timeline
+
+Today is Saturday 5 December. There are 17 days until the presentation.
+
+### Week 0 · Sat 5 – Sun 7 Dec · Setup
+- [ ] Finish `gh auth login`; create the private repo `ceng413-project` and push
+- [ ] Create the GitHub personal access token (scopes `repo`, `workflow`)
+- [ ] Watch the rest of the 1 Dec recording: VibeHub steps + the exact FR list
+- [ ] Sign in to VibeHub, connect the repo, add the seed files (`AGENTS.md`, `PRODUCT.md`, `docs/`)
+- [ ] **Hello-world deploy:** Flask app with `/healthz` live on VibeHub
+
+### Week 1 · Mon 8 – Sun 13 Dec · Base and publish (FR-01 – FR-13)
+- [ ] Database tables + connection from `DATABASE_URL`
+- [ ] Project and epic screens (FR-01 – 04)
+- [ ] Requirement screens, filter, linked tests (FR-05 – 08)
+- [ ] Test case + steps screens, copy (FR-09 – 13)
+- [ ] `ci.yml`: ruff + pytest + bandit, green
+- [ ] Deploy to VibeHub at the end of the week
+
+### Week 2 · Mon 14 – Fri 18 Dec · Core flow (FR-14 – FR-24)
+- [ ] Sprints: create, add/remove requirements, states (FR-14 – 17)
+- [ ] Test execution with step results and notes (FR-18 – 19)
+- [ ] Derived status functions + their unit tests (FR-20 – 22)
+- [ ] Sprint board with auto refresh, run history (FR-23 – 24)
+- [ ] Add pip-audit + detect-secrets to the pipeline, all green
+- [ ] Resource limits on VibeHub
+
+### Polish · Sat 19 – Mon 21 Dec
+- [ ] README, `AI-LOG.md`, screenshot of a green pipeline
+- [ ] Optional, only if everything above works: roles + 403 for QA deleting a requirement
+- [ ] Prepare demo data and 5–6 presentation slides
+- [ ] Rehearse the demo twice on the live VibeHub URL
+
+### Tue 22 Dec · Presentation
+
+---
+
+## 6. Demo script (about 5 minutes)
+
+1. Show the live app URL on VibeHub and the green pipeline.
+2. Create a project and an epic (High priority).
+3. Write a requirement with acceptance criteria.
+4. Write a test case with three steps.
+5. Create a sprint and put the requirement in it.
+6. Run the test: pass two steps, **fail one** → the board shows the requirement as *failed*.
+7. Run it again, all pass → the requirement becomes *verified*.
+8. Show the unit tests for the status rules and the security checks in the pipeline.

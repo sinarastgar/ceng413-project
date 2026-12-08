@@ -1,0 +1,7 @@
+# Tools for tests and quality checks (not installed in the container)
+-r requirements.txt
+pytest==9.2.0
+ruff==0.17.6
+bandit==1.9.4
+pip-audit==2.10.1
+detect-secrets==1.5.0

@@ -1,0 +1,29 @@
+:root {
+  --bg: #f7f8fa;
+  --fg: #1d2330;
+  --muted: #5b6475;
+  --accent: #2f5bd3;
+  --card: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+header, main, footer { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+header h1 { margin: 0 0 4px; color: var(--accent); }
+header p, .note, footer { color: var(--muted); }
+
+.flow { display: flex; flex-wrap: wrap; gap: 8px; }
+.flow span {
+  background: var(--card);
+  border: 1px solid #dde1e8;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.flow span:not(:last-child)::after { content: " →"; color: var(--muted); }
