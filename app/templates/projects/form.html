@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, csrf %}
+{% block content %}
+  <h1>{{ "Edit project" if project else "New project" }}</h1>
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <label>Name
+      <input name="name" maxlength="120" required value="{{ form.get('name', project.name if project else '') }}">
+      {{ field_error(errors, 'name') }}
+    </label>
+    <label>Description
+      <textarea name="description" rows="4">{{ form.get('description', project.description if project else '') }}</textarea>
+      {{ field_error(errors, 'description') }}
+    </label>
+    <div class="row">
+      <button type="submit">Save</button>
+      <a href="{{ url_for('projects.detail', project_id=project.id) if project else url_for('projects.index') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

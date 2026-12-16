@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, csrf, post_button %}
+{% block title %}{{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>{{ project.name }} {% if project.archived %}<span class="badge">archived</span>{% endif %}</h1>
+    <div class="row">
+      <a class="button secondary" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit</a>
+      {{ post_button(url_for('projects.toggle_archive', project_id=project.id),
+                     "Restore" if project.archived else "Archive", "secondary") }}
+    </div>
+  </div>
+  <p class="muted">{{ project.description }}</p>
+
+  <h2>{{ "Archived epics" if show_archived else "Epics" }}</h2>
+  {% if show_archived %}
+    <p><a href="{{ url_for('projects.detail', project_id=project.id) }}">Show active epics</a></p>
+  {% else %}
+    <p><a href="{{ url_for('projects.detail', project_id=project.id, archived=1) }}">Show archived epics</a></p>
+  {% endif %}
+  {% if epics %}
+    <table>
+      <thead><tr><th>Epic</th><th>Priority</th><th>Requirements</th><th></th></tr></thead>
+      <tbody>
+        {% for epic in epics %}
+          <tr>
+            <td><strong>{{ epic.title }}</strong><br><span class="muted">{{ epic.description }}</span></td>
+            <td><span class="priority priority-{{ epic.priority|lower }}">{{ epic.priority }}</span></td>
+            <td>{{ epic.requirements|length }}</td>
+            <td class="row">
+              <a href="{{ url_for('projects.edit_epic', epic_id=epic.id) }}">Edit</a>
+              {{ post_button(url_for('projects.toggle_epic_archive', epic_id=epic.id),
+                             "Restore" if epic.archived else "Archive", "link") }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">No epics here.</p>
+  {% endif %}
+
+  {% if not show_archived %}
+    <h3>New epic</h3>
+    <form method="post" action="{{ url_for('projects.create_epic', project_id=project.id) }}" class="stack">
+      {{ csrf() }}
+      <label>Title
+        <input name="title" maxlength="200" required value="{{ form.get('title', '') }}">
+        {{ field_error(errors, 'title') }}
+      </label>
+      <label>Priority
+        <select name="priority">
+          {% for p in priorities %}
+            <option {% if form.get('priority', 'Medium') == p %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+        {{ field_error(errors, 'priority') }}
+      </label>
+      <label>Description
+        <textarea name="description" rows="2">{{ form.get('description', '') }}</textarea>
+      </label>
+      <div class="row"><button type="submit">Add epic</button></div>
+    </form>
+  {% endif %}
+{% endblock %}

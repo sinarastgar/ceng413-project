@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, csrf %}
+{% block content %}
+  <h1>Edit epic</h1>
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <label>Title
+      <input name="title" maxlength="200" required value="{{ form.get('title', epic.title) }}">
+      {{ field_error(errors, 'title') }}
+    </label>
+    <label>Priority
+      <select name="priority">
+        {% for p in priorities %}
+          <option {% if form.get('priority', epic.priority) == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'priority') }}
+    </label>
+    <label>Description
+      <textarea name="description" rows="3">{{ form.get('description', epic.description) }}</textarea>
+    </label>
+    <div class="row">
+      <button type="submit">Save</button>
+      <a href="{{ url_for('projects.detail', project_id=epic.project_id) }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

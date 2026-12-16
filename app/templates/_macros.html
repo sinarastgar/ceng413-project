@@ -1,0 +1,13 @@
+{% macro field_error(errors, name) -%}
+  {% if errors.get(name) %}<span class="error">{{ errors[name] }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro csrf() -%}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro post_button(action, label, cls="") -%}
+  <form method="post" action="{{ action }}" class="inline">
+    {{ csrf() }}<button type="submit" class="{{ cls }}">{{ label }}</button>
+  </form>
+{%- endmacro %}

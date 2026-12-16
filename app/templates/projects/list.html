@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="page-head">
+    <h1>{{ "Archived projects" if show_archived else "Projects" }}</h1>
+    <a class="button" href="{{ url_for('projects.create') }}">New project</a>
+  </div>
+  {% if show_archived %}
+    <p><a href="{{ url_for('projects.index') }}">Show active projects</a></p>
+  {% else %}
+    <p><a href="{{ url_for('projects.index', archived=1) }}">Show archived projects</a></p>
+  {% endif %}
+  {% if projects %}
+    <ul class="cards">
+      {% for project in projects %}
+        <li class="card">
+          <a href="{{ url_for('projects.detail', project_id=project.id) }}"><strong>{{ project.name }}</strong></a>
+          <p class="muted">{{ project.description or "No description" }}</p>
+          <p class="muted">{{ project.epics|length }} epics · {{ project.requirements|length }} requirements</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No projects yet.</p>
+  {% endif %}
+{% endblock %}
