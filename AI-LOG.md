@@ -11,6 +11,7 @@ the same pipeline checks.
 | 2026-12-11 | Claude Code | Rotated the GitHub token used by VibeHub | Deleted both old tokens, made a new one (scopes `repo`, `workflow`, 30 days) and pasted it straight into VibeHub | A token was shown in a chat screenshot, so it counted as leaked ("a pushed secret is a burned secret"); it was revoked, not reused. The AI also noticed a trailing space in the pasted token and removed it |
 | 2026-12-11 | Claude Code | Database layer (SQLAlchemy, `DATABASE_URL`), CSRF protection, security headers, FR-01 – FR-04 (projects and epics) with tests | Ran all gates: ruff, 30 tests, bandit, pip-audit, detect-secrets | A test still passed a fake PostgreSQL URL; after the database layer it would try to connect, so the test now also sets an in-memory SQLite URL |
 | 2026-12-16 | Claude Code | First VibeHub build (release `20261216.1`) failed the image-scan gate; fixed the 16 HIGH findings that have a published fix in the Dockerfile | Local Docker build, checked package versions and pip removal inside the image, ran the image against PostgreSQL 16.6 (`/healthz`, `/readyz`, `/` all 200, tables created, HEALTHCHECK healthy), reran all gates (ruff, 30 tests, bandit, pip-audit, detect-secrets). Details in the section below | My local checks only scanned `requirements.txt`, not the container image, so the OS packages and pip's vendored libraries were missed before the first platform build |
+| 2026-12-16 | Claude Code | VibeHub rebuild (release `20261216.2`, commit `a4f0d6b`) and first deploy | Rebuild passed every gate (secret-scan, SAST, SCA, image-scan 0 critical/high/medium with a fix, `gate.passed: true`); deployed with release notes; pod Running 1/1, 0 restarts, Kubernetes probes `/healthz` and `/readyz` return 200 (database reachable). Release id `ad6039c4-84b9-48e9-b32f-8662dc600e3c` | — |
 
 ## 2026-12-16 — VibeHub build 1: image-scan failure
 
@@ -69,12 +70,16 @@ same fixes cover.)
   Removing pip does not affect start-up.
 - `./scripts/check.sh`: ruff passed, 30 tests passed, bandit no issues,
   pip-audit no known vulnerabilities, detect-secrets no secrets.
-- Still to do: a platform rebuild, so VibeHub's own image scan confirms
-  the result.
+- Platform confirmation: rebuild `vibehub-build-f4ee002c-6180a4` (release
+  `20261216.2`, commit `a4f0d6b`) passed the image scan with no findings at
+  or above HIGH that have a fix (`Passed — no findings at/above high`), and
+  the build gate passed. Deployed on 16 Dec 2026; the pod is ready and both
+  health probes return 200.
 
 ### Remaining NOFIX findings (not gating)
 
-The same scan listed **109 findings without a published fix** ("NOFIX").
+The same scan listed **109 findings without a published fix** ("NOFIX"); the
+rebuild (release `20261216.2`) still lists the same 109.
 The platform does not gate on them because there is no fixed version to move
 to; a later rebuild picks a fix up once Debian publishes it. I did not hide
 or ignore them. The ones shown in the log:
