@@ -147,7 +147,7 @@ Today is Saturday 5 December. There are 17 days until the presentation.
 ### Polish · Sat 19 – Mon 21 Dec
 - [ ] README, `AI-LOG.md`, screenshot of a green pipeline
 - [ ] Optional, only if everything above works: roles + 403 for QA deleting a requirement
-- [ ] Prepare demo data and 5–6 presentation slides
+- [ ] Prepare demo data (the DentEase sample project, see section 7) and 5–6 presentation slides
 - [ ] Rehearse the demo twice on the live VibeHub URL
 
 ### Tue 22 Dec · Presentation
@@ -164,3 +164,27 @@ Today is Saturday 5 December. There are 17 days until the presentation.
 6. Run the test: pass two steps, **fail one** → the board shows the requirement as *failed*.
 7. Run it again, all pass → the requirement becomes *verified*.
 8. Show the unit tests for the status rules and the security checks in the pipeline.
+
+---
+
+## 7. Demo data: DentEase sample project
+
+Decided on 16 Dec 2026. The demo data will be a fictional project called
+**"DentEase – Dental Appointment System"**. It is a *sample project inside
+QualityTrack* (rows in QualityTrack's own tables), **not** a separate
+application, and none of its code is written.
+
+- **When:** only after FR-01 – FR-24 are finished. Not before.
+- **What to add then:** epics, requirements with acceptance criteria, test
+  cases with test steps, and sprints, all created through QualityTrack.
+- The demo script (section 6) then runs on DentEase data.
+
+---
+
+## 8. Technical debt backlog
+
+| # | Item | Why it matters | Found |
+| --- | --- | --- | --- |
+| TD-1 | **Gunicorn home directory permission.** The user is created with `--no-create-home`, so at start-up gunicorn logs `Control server error: [Errno 13] Permission denied: '/home/appuser'`. The app still serves requests. | An error line in every start-up log; the gunicorn control server does not run. Fix options: give gunicorn a writable directory it may use, or turn the control server off in `gunicorn.conf.py`. Also present before the 16 Dec Dockerfile fix. | 16 Dec 2026, local image test |
+| TD-2 | **Pin the base image by digest.** `FROM python:3.13.18-slim-trixie` is pinned by tag only; a tag can be pushed again with different content. | Reproducible, tamper-proof builds: use `python:3.13.18-slim-trixie@sha256:…` and update the digest on purpose (for example when a new Debian security release lands). | 16 Dec 2026, image-scan fix |
+
