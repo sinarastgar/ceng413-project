@@ -10,3 +10,88 @@ the same pipeline checks.
 | 2026-12-08 | Claude Code | Project skeleton: Flask app, `/healthz` and `/readyz`, status rules, unit tests, Dockerfile, CI pipeline, local check script | Ran `./scripts/check.sh` (all gates green) and called the health endpoints | First named the status function `test_status`; pytest would collect it as a test, so it was renamed to `case_status` |
 | 2026-12-11 | Claude Code | Rotated the GitHub token used by VibeHub | Deleted both old tokens, made a new one (scopes `repo`, `workflow`, 30 days) and pasted it straight into VibeHub | A token was shown in a chat screenshot, so it counted as leaked ("a pushed secret is a burned secret"); it was revoked, not reused. The AI also noticed a trailing space in the pasted token and removed it |
 | 2026-12-11 | Claude Code | Database layer (SQLAlchemy, `DATABASE_URL`), CSRF protection, security headers, FR-01 – FR-04 (projects and epics) with tests | Ran all gates: ruff, 30 tests, bandit, pip-audit, detect-secrets | A test still passed a fake PostgreSQL URL; after the database layer it would try to connect, so the test now also sets an in-memory SQLite URL |
+| 2026-12-16 | Claude Code | First VibeHub build (release `20261216.1`) failed the image-scan gate; fixed the 16 HIGH findings that have a published fix in the Dockerfile | Local Docker build, checked package versions and pip removal inside the image, ran the image against PostgreSQL 16.6 (`/healthz`, `/readyz`, `/` all 200, tables created, HEALTHCHECK healthy), reran all gates (ruff, 30 tests, bandit, pip-audit, detect-secrets). Details in the section below | My local checks only scanned `requirements.txt`, not the container image, so the OS packages and pip's vendored libraries were missed before the first platform build |
+
+## 2026-12-16 — VibeHub build 1: image-scan failure
+
+**Failure.** Build `vibehub-build-f4ee002c-18cb41` (commit `0570cac`, release
+`20261216.1`). Clone, secret-scan, SAST, SCA, image build, size check and push
+passed. The **image-scan** step stopped the build: `BLOCK: policy enforcement
+(16 findings, max=0)`, policy `enforce`, minimum severity `high`.
+
+**Root cause.** The image scan checks the whole container, not only my
+`requirements.txt` (which SCA and pip-audit had already passed). Two sources:
+
+1. *Debian packages in the base image* `python:3.13.18-slim-trixie` (Debian 13.8)
+   were older than published security fixes. No newer base tag existed on
+   16 Dec 2026, so changing the tag alone could not fix it.
+2. *pip's vendored libraries.* The base image ships pip, which carries its own
+   copies of `msgpack`, `urllib3` and `setuptools` (`pkg_resources`). They are
+   not my dependencies and the app never uses pip at runtime.
+
+| Package (installed) | HIGH CVE(s) with a fix | Fixed version | Source |
+| --- | --- | --- | --- |
+| libc6, libc-bin 2.41-12+deb13u5 | CVE-2026-136270 | 2.41-12+deb13u6 | Debian |
+| openssl, libssl3t64, openssl-provider-legacy 3.5.9-1~deb13u1 | CVE-2026-107494, CVE-2026-124709 | 3.5.10-1~deb13u1 | Debian |
+| libzstd1 1.5.7+dfsg-1 | CVE-2026-124851 | 1.5.7+dfsg-1+deb13u1 | Debian |
+| passwd, login.defs 1:4.17.4-2 | CVE-2026-150246 | 1:4.17.5-0+deb13u1 | Debian |
+| msgpack 1.1.2 | CVE-2026-114613, GHSA-6v7p-g79w-8964 | 1.2.3 | pip (vendored) |
+| setuptools 70.3.0 | CVE-2025-47273 | 78.1.1 | pip (vendored) |
+| urllib3 2.7.0 | CVE-2026-97687, CVE-2026-97689 | 2.8.0 | pip (vendored) |
+
+(16 HIGH findings in total; the same packages also had MEDIUM CVEs that the
+same fixes cover.)
+
+**Remediation (Dockerfile only).**
+
+- Kept the pinned base tag `python:3.13.18-slim-trixie`.
+- Added `apt-get update && apt-get upgrade -y --no-install-recommends`, then
+  cleaned the apt lists. This installs the fixed Debian versions of packages
+  the image already has; it adds no new packages.
+- After `pip install -r requirements.txt`: `pip uninstall -y pip` and removed
+  `/usr/local/lib/python3.13/ensurepip/_bundled`, so the vulnerable vendored
+  copies are not in the image at all.
+- Non-root user `appuser` (uid 10001) is unchanged. No scanner setting,
+  ignore file or severity threshold was changed: nothing was suppressed.
+
+**Verification (local, 16 Dec 2026).**
+
+- `docker build` succeeded.
+- Inside the image: `id` gives `uid=10001(appuser)`; no `pip` binary,
+  `import pip` fails, `ensurepip/_bundled` is gone; no msgpack, urllib3 or
+  setuptools files anywhere in the image.
+- Package versions now: libc6/libc-bin 2.41-12+deb13u6, openssl/libssl3t64/
+  openssl-provider-legacy 3.5.10-1~deb13u1, libzstd1 1.5.7+dfsg-1+deb13u1,
+  passwd/login.defs 1:4.17.5-0+deb13u1, all equal to the fixed versions.
+- Ran the image with a PostgreSQL 16.6 container (same major version as the
+  VibeHub component): `/healthz` 200, `/readyz` 200 with `database_ok: true`,
+  `/` 200, all 9 tables created at start-up, Docker HEALTHCHECK `healthy`.
+  Removing pip does not affect start-up.
+- `./scripts/check.sh`: ruff passed, 30 tests passed, bandit no issues,
+  pip-audit no known vulnerabilities, detect-secrets no secrets.
+- Still to do: a platform rebuild, so VibeHub's own image scan confirms
+  the result.
+
+### Remaining NOFIX findings (not gating)
+
+The same scan listed **109 findings without a published fix** ("NOFIX").
+The platform does not gate on them because there is no fixed version to move
+to; a later rebuild picks a fix up once Debian publishes it. I did not hide
+or ignore them. The ones shown in the log:
+
+| Package(s) | CVE(s) | Severity |
+| --- | --- | --- |
+| util-linux libraries: bsdutils, libblkid1, liblastlog2-2, libmount1, libsmartcols1 (2.41.5-0+deb13u1) | CVE-2026-76642, CVE-2026-78408, CVE-2026-78409, CVE-2026-78410 / CVE-2026-3184 | HIGH / MEDIUM |
+| dpkg 1.22.22 | CVE-2026-91094 | HIGH |
+| libacl1 2.3.2-2+b1 | CVE-2026-54369 / CVE-2026-54370 | HIGH / MEDIUM |
+| libncursesw6 6.5+20250216-2 | CVE-2025-69720 | HIGH |
+| gcc-14-base, libgcc-s1 14.2.0-19 | CVE-2026-102010, -114690, -114691, -115455, -125709, -95619 | MEDIUM |
+| libc6, libc-bin | CVE-2026-145112, CVE-2026-148716 | MEDIUM |
+| libpam0g, libpam-modules, libpam-modules-bin, libpam-runtime 1.7.0-5 | CVE-2026-54411 | MEDIUM |
+| libattr1 1:2.5.2-3 | CVE-2026-54371 | MEDIUM |
+| libbz2-1.0 1.0.8-6 | CVE-2026-42250 | MEDIUM |
+
+The log shortened the other 59 ("... 59 more without a published fix"); the
+full list is on the build page in VibeHub. Plan: check the NOFIX list on
+every rebuild and keep the `apt-get upgrade` step, so fixes arrive as soon
+as Debian publishes them.

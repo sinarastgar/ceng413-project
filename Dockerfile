@@ -9,9 +9,22 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Apply published Debian security updates to the pinned base image
+# (glibc, OpenSSL, zstd, shadow). The base tag stays pinned; this layer
+# only installs fixed versions of packages the image already has.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
+
 # Dependencies first, so this layer is cached when only the code changes.
+# After installing, remove pip itself and the bundled ensurepip wheels:
+# the app never installs packages at runtime, and pip's vendored copies of
+# msgpack, urllib3 and setuptools carry known HIGH vulnerabilities.
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+ && pip uninstall -y pip \
+ && rm -rf /usr/local/lib/python3.13/ensurepip/_bundled
 
 COPY app ./app
 COPY wsgi.py gunicorn.conf.py ./
