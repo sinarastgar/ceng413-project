@@ -59,6 +59,7 @@ All settings come from environment variables. No secrets are in the code or the 
 | `APP_NAME` | `QualityTrack` | Name shown in the header |
 | `WEB_CONCURRENCY` | `2` | Number of gunicorn workers |
 | `SECRET_KEY` | random per process | Signs the session cookie (and so the CSRF token). **Set it in production** as a secret env var, or sessions break on every restart |
+| `SEED_DEMO` | `0` | `1` = add the fictional DentEase demo project at start-up if it is missing (see [Demo data](#demo-data-dentease)) |
 | `SESSION_COOKIE_SECURE` | `1` | Send the session cookie over HTTPS only. Use `0` only for local plain-HTTP runs |
 
 ## Endpoints
@@ -98,6 +99,7 @@ All settings come from environment variables. No secrets are in the code or the 
 | C · Test cases | FR-09 – FR-13 | A test case links only to a requirement of the same project whose epic is not archived; steps need an action and an expected result and are always numbered 1..n (every change renumbers them); a copy gets new, independent steps and no run history; earlier run results keep their own copy of each step, so editing or deleting steps never changes history |
 | D · Sprints | FR-14 – FR-17 | Sprint names are unique inside a project and the end date cannot be before the start date; a sprint holds only requirements of its own project (an archived epic's requirements cannot be added; one wrong id rejects the whole request); states only move forward, Planned → Active → Closed; a sprint starts only with at least one requirement and when no other sprint of the project is active; a closed sprint is read-only; adding or removing requirements never touches test cases or run history; no database schema change |
 | E · Execution and live status | FR-18 – FR-24 | See below |
+| Demo data | — | DentEase sample project and demo scenario: see [Demo data](#demo-data-dentease) and [DEMO.md](DEMO.md) |
 
 ## How a result becomes a status (Block E)
 
@@ -126,6 +128,39 @@ Known limits (decisions, not bugs):
 - A test can run only when it has steps and its epic is not archived.
 - Who ran a test is a typed name ("Run by"); there are no user accounts (roles are an optional feature).
 - The duplicate-run key lives in the browser session, so two different browsers sending at the same moment both save a run (both are real runs).
+
+## Demo data (DentEase)
+
+A fictional sample project for the presentation: **DentEase – Dental Appointment System**
+(`app/demo.py`). The step-by-step demo is in [DEMO.md](DEMO.md).
+
+| What | Content |
+| --- | --- |
+| Epics | User Management, Appointment Booking, Payment System, Appointment Management, Notifications |
+| Requirements | FR-01 – FR-15, each with acceptance criteria |
+| Test cases | 25, with 68 numbered steps (action and expected result) |
+| Test runs | 25 historical runs between 2 and 16 Dec 2026: passed, failed and partly run, with evidence notes and fictional defect ids (DE-112 …) |
+| Sprints | Sprint 1 *Closed* (100% verified), Sprint 2 *Active* (2 verified · 2 failed · 2 waiting), Sprint 3 *Planned* |
+| Special cases | Failed then passed on retest (FR-02, FR-05, FR-06, FR-09); still failing after a retest (FR-07); a run with steps not run (FR-08); a requirement without tests that stays *waiting* (FR-15) |
+
+Add it in one of two ways:
+
+```bash
+flask --app wsgi seed-demo                     # local, or inside the container
+SEED_DEMO=1 python wsgi.py                     # or set SEED_DEMO=1 at start-up
+```
+
+How the seed keeps data safe:
+
+- **Idempotent.** If a project with that exact name exists (also when archived), nothing is
+  written. Running it again, or restarting with `SEED_DEMO=1`, never makes a second copy.
+- **Insert only.** It never updates or deletes a row; data entered by users stays exactly as
+  it was (checked by a test and on PostgreSQL by comparing the rows before and after).
+- **All or nothing.** One transaction: if anything fails, nothing is written; at start-up the
+  error is logged and the app still starts.
+- **Parallel starts.** On PostgreSQL an advisory lock makes two instances that start at the
+  same moment seed one after the other, so only one copy is created.
+- **Reproducible.** Every value, including the dates, is fixed in the code.
 
 ## Engineering rules followed
 

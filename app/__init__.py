@@ -23,6 +23,8 @@ def create_app(config: dict | None = None) -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "1") == "1",
+        # 1 = add the fictional DentEase demo project at start-up (only if it is missing).
+        SEED_DEMO=os.environ.get("SEED_DEMO", "0") == "1",
     )
     if config:
         app.config.update(config)
@@ -44,6 +46,10 @@ def create_app(config: dict | None = None) -> Flask:
     if app.config.get("CREATE_TABLES", True):
         with app.app_context():
             db.create_all()
+            if app.config["SEED_DEMO"]:
+                from .demo import seed_on_startup
+
+                seed_on_startup()
             # gunicorn forks workers after this (preload_app); they must not share
             # the connections opened here.
             db.engine.dispose()
@@ -75,4 +81,8 @@ def create_app(config: dict | None = None) -> Flask:
     from .views import register_views
 
     register_views(app)
+
+    from .demo import register_cli
+
+    register_cli(app)
     return app

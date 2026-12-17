@@ -156,6 +156,8 @@ Today is Saturday 5 December. There are 17 days until the presentation.
 
 ## 6. Demo script (about 5 minutes)
 
+The full version, on DentEase data, is in [DEMO.md](DEMO.md).
+
 1. Show the live app URL on VibeHub and the green pipeline.
 2. Create a project and an epic (High priority).
 3. Write a requirement with acceptance criteria.
@@ -169,15 +171,18 @@ Today is Saturday 5 December. There are 17 days until the presentation.
 
 ## 7. Demo data: DentEase sample project
 
-Decided on 16 Dec 2026. The demo data will be a fictional project called
+Decided on 16 Dec 2026. The demo data is a fictional project called
 **"DentEase – Dental Appointment System"**. It is a *sample project inside
 QualityTrack* (rows in QualityTrack's own tables), **not** a separate
-application, and none of its code is written.
+application.
 
-- **When:** only after FR-01 – FR-24 are finished. Not before.
-- **What to add then:** epics, requirements with acceptance criteria, test
-  cases with test steps, and sprints, all created through QualityTrack.
-- The demo script (section 6) then runs on DentEase data.
+- [x] Added on 17 Dec 2026, after FR-01 – FR-24 were finished: 5 epics,
+  15 requirements, 25 test cases, 68 steps, 25 historical runs, 3 sprints
+  (Closed, Active, Planned). Code: `app/demo.py`; tests: `tests/test_demo.py`.
+- [x] Idempotent, insert-only seed: `flask --app wsgi seed-demo` or `SEED_DEMO=1`.
+- [x] The demo script (section 6) runs on DentEase data, step by step in
+  [DEMO.md](DEMO.md).
+- [ ] Seed the live VibeHub database (needs the student's approval).
 
 ---
 

@@ -76,7 +76,7 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 
 /* Requirements (FR-05 – FR-08) */
 form.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0 16px; }
-form.filters label { display: grid; gap: 4px; font-weight: 600; font-size: 0.875rem; }
+form.filters label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-weight: 600; font-size: 0.875rem; min-width: 0; max-width: 100%; }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0; }
 .facts dt { color: var(--muted); font-weight: 600; }
 .facts dd { margin: 0; }
@@ -153,3 +153,5 @@ td progress { width: 70px; }
   .only-narrow { display: table-row; }
 }
 .hint { font-weight: 400; }
+/* Long option texts (such as sprint names) must not widen the page on a phone. */
+select { max-width: 100%; }
