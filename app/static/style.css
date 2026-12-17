@@ -73,3 +73,12 @@ button.link { background: none; border: none; padding: 0; color: var(--accent); 
 .status-verified, .status-passed { background: #e6f4ea; color: var(--pass); }
 .status-failed { background: #fde8e7; color: var(--fail); }
 .status-waiting, .status-not_run { background: #fff4d6; color: var(--wait); }
+
+/* Requirements (FR-05 – FR-08) */
+form.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0 16px; }
+form.filters label { display: grid; gap: 4px; font-weight: 600; font-size: 0.875rem; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0; }
+.facts dt { color: var(--muted); font-weight: 600; }
+.facts dd { margin: 0; }
+.criteria { white-space: pre-line; background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: 12px; }

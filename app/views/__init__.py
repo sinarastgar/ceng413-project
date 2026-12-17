@@ -5,8 +5,10 @@ from flask import Flask, render_template
 
 def register_views(app: Flask) -> None:
     from .projects import bp as projects_bp
+    from .requirements import bp as requirements_bp
 
     app.register_blueprint(projects_bp)
+    app.register_blueprint(requirements_bp)
 
     @app.errorhandler(400)
     @app.errorhandler(404)

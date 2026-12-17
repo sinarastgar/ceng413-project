@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Requirements · {{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>Requirements <span class="muted">· {{ project.name }}</span></h1>
+    <div class="row">
+      <a class="button secondary" href="{{ url_for('projects.detail', project_id=project.id) }}">Project</a>
+      <a class="button" href="{{ url_for('requirements.create', project_id=project.id) }}">New requirement</a>
+    </div>
+  </div>
+
+  {# FR-07: a GET form, so a filtered list has its own URL and needs no CSRF token #}
+  <form method="get" class="filters" aria-label="Filter requirements">
+    <label>Epic
+      <select name="epic">
+        <option value="">All active epics</option>
+        {% for epic in project.epics %}
+          <option value="{{ epic.id }}" {% if wanted.epic_id == epic.id %}selected{% endif %}>
+            {{ epic.title }}{% if epic.archived %} (archived){% endif %}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Priority
+      <select name="priority">
+        <option value="">Any</option>
+        {% for p in priorities %}
+          <option {% if wanted.priority == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Status
+      <select name="status">
+        <option value="">Any</option>
+        {% for s in statuses %}
+          <option {% if wanted.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Sprint
+      <select name="sprint">
+        <option value="">Any</option>
+        <option value="{{ no_sprint }}" {% if wanted.sprint == no_sprint %}selected{% endif %}>Not in a sprint</option>
+        {% for sprint in project.sprints %}
+          <option value="{{ sprint.id }}" {% if wanted.sprint == sprint.id %}selected{% endif %}>{{ sprint.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="row">
+      <button type="submit">Filter</button>
+      {% if wanted.active %}<a href="{{ url_for('requirements.index', project_id=project.id) }}">Clear</a>{% endif %}
+    </div>
+  </form>
+
+  {% if requirements %}
+    <table>
+      <thead>
+        <tr><th>Code</th><th>Requirement</th><th>Epic</th><th>Priority</th><th>Status</th><th>Sprints</th><th>Tests</th></tr>
+      </thead>
+      <tbody>
+        {% for req in requirements %}
+          <tr>
+            <td><a href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a></td>
+            <td>{{ req.title }}</td>
+            <td>{{ req.epic.title }}{% if req.epic.archived %} <span class="badge">archived</span>{% endif %}</td>
+            <td><span class="priority priority-{{ req.epic.priority|lower }}">{{ req.epic.priority }}</span></td>
+            <td><span class="status status-{{ req.status }}">{{ req.status }}</span></td>
+            <td>{{ req.sprints|map(attribute='name')|join(', ') or '—' }}</td>
+            <td>{{ req.test_cases|length }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">{{ requirements|length }} requirement{{ '' if requirements|length == 1 else 's' }}</p>
+  {% else %}
+    <p class="empty">{{ "No requirement matches these filters." if wanted.active else "No requirements yet." }}</p>
+  {% endif %}
+{% endblock %}

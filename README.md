@@ -58,14 +58,28 @@ All settings come from environment variables. No secrets are in the code or the 
 | `DATABASE_URL` | empty | PostgreSQL connection from VibeHub |
 | `APP_NAME` | `QualityTrack` | Name shown in the header |
 | `WEB_CONCURRENCY` | `2` | Number of gunicorn workers |
+| `SECRET_KEY` | random per process | Signs the session cookie (and so the CSRF token). **Set it in production** as a secret env var, or sessions break on every restart |
+| `SESSION_COOKIE_SECURE` | `1` | Send the session cookie over HTTPS only. Use `0` only for local plain-HTTP runs |
 
 ## Endpoints
 
 | Path | Purpose |
 | --- | --- |
-| `/` | Landing page |
+| `/` | Projects (FR-01, FR-02) |
+| `/projects/<id>` | A project and its epics (FR-03, FR-04) |
+| `/projects/<id>/requirements` | Requirements list with filters `epic`, `priority`, `status`, `sprint` (FR-07) |
+| `/projects/<id>/requirements/new` | New requirement under an epic (FR-05) |
+| `/requirements/<id>` | Requirement, acceptance criteria and linked tests (FR-08) |
+| `/requirements/<id>/edit` | Edit a requirement and its acceptance criteria (FR-06) |
 | `/healthz` | Liveness: always 200 while the process runs |
-| `/readyz` | Readiness: 200, and says if a database is configured (never its URL) |
+| `/readyz` | Readiness: 200 when the database answers, 503 when it does not (never shows its URL) |
+
+## Features done
+
+| Block | FRs | Rules worth knowing |
+| --- | --- | --- |
+| A · Projects and epics | FR-01 – FR-04 | Archive hides a project or epic; it can be restored |
+| B · Requirements | FR-05 – FR-08 | Code is unique per project (stored in upper case, `FR-05` suggested); acceptance criteria are required; no new requirements in an archived epic; the list hides archived epics unless that epic is picked; status (`waiting` / `failed` / `verified`) is computed from the latest run of each linked test, never stored; a wrong filter value returns 400 |
 
 ## Engineering rules followed
 

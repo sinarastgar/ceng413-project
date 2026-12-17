@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ requirement.code }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted">
+    <a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a> ·
+    <a href="{{ url_for('requirements.index', project_id=project.id) }}">Requirements</a>
+  </p>
+  <div class="page-head">
+    <h1>{{ requirement.code }} · {{ requirement.title }}</h1>
+    <a class="button secondary" href="{{ url_for('requirements.edit', requirement_id=requirement.id) }}">Edit</a>
+  </div>
+
+  <dl class="facts">
+    <dt>Status</dt><dd><span class="status status-{{ requirement.status }}">{{ requirement.status }}</span></dd>
+    <dt>Epic</dt>
+    <dd>
+      {{ requirement.epic.title }}
+      <span class="priority priority-{{ requirement.epic.priority|lower }}">{{ requirement.epic.priority }}</span>
+      {% if requirement.epic.archived %}<span class="badge">archived</span>{% endif %}
+    </dd>
+    <dt>Sprints</dt><dd>{{ requirement.sprints|map(attribute='name')|join(', ') or 'Not in a sprint' }}</dd>
+  </dl>
+
+  {% if requirement.description %}<p>{{ requirement.description }}</p>{% endif %}
+
+  <h2>Acceptance criteria</h2>
+  <div class="criteria">{{ requirement.acceptance_criteria }}</div>
+
+  {# FR-08: the tests linked to this requirement and the status of their latest run #}
+  <h2>Linked tests</h2>
+  {% if requirement.test_cases %}
+    <table>
+      <thead><tr><th>Test case</th><th>Steps</th><th>Status</th><th>Last run</th></tr></thead>
+      <tbody>
+        {% for case in requirement.test_cases %}
+          <tr>
+            <td>{{ case.title }}</td>
+            <td>{{ case.steps|length }}</td>
+            <td><span class="status status-{{ case.status }}">{{ case.status }}</span></td>
+            <td>{{ case.latest_run.created_at.strftime('%Y-%m-%d %H:%M') if case.latest_run else '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">No tests are linked to this requirement yet, so its status is "waiting".</p>
+  {% endif %}
+{% endblock %}

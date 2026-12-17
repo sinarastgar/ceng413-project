@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, csrf %}
+{% block title %}{{ "Edit " ~ requirement.code if requirement else "New requirement" }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <h1>{{ "Edit requirement " ~ requirement.code if requirement else "New requirement" }}</h1>
+  <p class="muted">Project: {{ project.name }}</p>
+  {% if not epics %}
+    <p class="empty">This project has no active epic. <a href="{{ url_for('projects.detail', project_id=project.id) }}">Add an epic first.</a></p>
+  {% else %}
+    <form method="post" class="stack">
+      {{ csrf() }}
+      <label>Epic
+        <select name="epic_id" required>
+          <option value="">Pick an epic</option>
+          {% for epic in epics %}
+            <option value="{{ epic.id }}" {% if form.get('epic_id', '')|string == epic.id|string %}selected{% endif %}>
+              {{ epic.title }} ({{ epic.priority }}){% if epic.archived %} · archived{% endif %}
+            </option>
+          {% endfor %}
+        </select>
+        {{ field_error(errors, 'epic_id') }}
+      </label>
+      <label>Code
+        <input name="code" maxlength="20" required value="{{ form.get('code', '') }}" placeholder="FR-05">
+        {{ field_error(errors, 'code') }}
+      </label>
+      <label>Title
+        <input name="title" maxlength="200" required value="{{ form.get('title', '') }}">
+        {{ field_error(errors, 'title') }}
+      </label>
+      <label>Description
+        <textarea name="description" rows="3">{{ form.get('description', '') }}</textarea>
+        {{ field_error(errors, 'description') }}
+      </label>
+      <label>Acceptance criteria
+        <textarea name="acceptance_criteria" rows="6" required
+                  placeholder="Given ... when ... then ...  (one criterion per line)">{{ form.get('acceptance_criteria', '') }}</textarea>
+        {{ field_error(errors, 'acceptance_criteria') }}
+      </label>
+      <div class="row">
+        <button type="submit">Save</button>
+        <a href="{{ url_for('requirements.detail', requirement_id=requirement.id) if requirement else url_for('requirements.index', project_id=project.id) }}">Cancel</a>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}

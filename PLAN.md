@@ -129,19 +129,19 @@ Today is Saturday 5 December. There are 17 days until the presentation.
 - [ ] **Hello-world deploy:** Flask app with `/healthz` live on VibeHub
 
 ### Week 1 · Mon 8 – Sun 13 Dec · Base and publish (FR-01 – FR-13)
-- [ ] Database tables + connection from `DATABASE_URL`
-- [ ] Project and epic screens (FR-01 – 04)
-- [ ] Requirement screens, filter, linked tests (FR-05 – 08)
+- [x] Database tables + connection from `DATABASE_URL`
+- [x] Project and epic screens (FR-01 – 04)
+- [x] Requirement screens, filter, linked tests (FR-05 – 08)
 - [ ] Test case + steps screens, copy (FR-09 – 13)
-- [ ] `ci.yml`: ruff + pytest + bandit, green
-- [ ] Deploy to VibeHub at the end of the week
+- [x] `ci.yml`: ruff + pytest + bandit, green
+- [x] Deploy to VibeHub at the end of the week (first release 16 Dec, `20261216.2`)
 
 ### Week 2 · Mon 14 – Fri 18 Dec · Core flow (FR-14 – FR-24)
 - [ ] Sprints: create, add/remove requirements, states (FR-14 – 17)
 - [ ] Test execution with step results and notes (FR-18 – 19)
 - [ ] Derived status functions + their unit tests (FR-20 – 22)
 - [ ] Sprint board with auto refresh, run history (FR-23 – 24)
-- [ ] Add pip-audit + detect-secrets to the pipeline, all green
+- [x] Add pip-audit + detect-secrets to the pipeline, all green
 - [ ] Resource limits on VibeHub
 
 ### Polish · Sat 19 – Mon 21 Dec
