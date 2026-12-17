@@ -6,6 +6,9 @@
   <div class="page-head">
     <h1>{{ case.title }}</h1>
     <div class="row">
+      {% if steps and not requirement.epic.archived %}
+        <a class="button" href="{{ url_for('runs.new', case_id=case.id) }}">Run test</a>
+      {% endif %}
       <a class="button secondary" href="{{ url_for('testcases.edit', case_id=case.id) }}">Edit</a>
       <a class="button secondary" href="{{ url_for('testcases.copy', case_id=case.id) }}">Copy</a>
     </div>
@@ -14,9 +17,12 @@
   <dl class="facts">
     <dt>Requirement</dt>
     <dd><a href="{{ url_for('requirements.detail', requirement_id=requirement.id) }}">{{ requirement.code }}</a> · {{ requirement.title }}</dd>
-    <dt>Status</dt><dd><span class="status status-{{ case.status }}">{{ case.status }}</span></dd>
-    <dt>Runs</dt><dd>{{ case.runs|length }}</dd>
+    <dt>Status</dt><dd>{{ status_badge(case.status) }}</dd>
+    <dt>Runs</dt><dd>{% if case.runs %}<a href="#history">{{ case.runs|length }}</a>{% else %}0{% endif %}</dd>
   </dl>
+  {% if stale %}
+    <p class="note" role="note">The steps were changed after the last run. The status above still comes from that run; run the test again to check the new steps.</p>
+  {% endif %}
 
   <h2>Preconditions</h2>
   {% if case.preconditions %}<div class="criteria">{{ case.preconditions }}</div>{% else %}<p class="empty">None.</p>{% endif %}
@@ -68,4 +74,25 @@
     </label>
     <div class="row"><button type="submit">Add step</button></div>
   </form>
+
+  {# FR-24: every run of this test, newest first. Runs are never changed or deleted. #}
+  <h2 id="history">Run history</h2>
+  {% if history %}
+    <table>
+      <thead><tr><th>Run</th><th>When</th><th class="hide-narrow">By</th><th>Steps</th><th>Result</th></tr></thead>
+      <tbody>
+        {% for row in history %}
+          <tr>
+            <td class="nowrap"><a href="{{ url_for('runs.detail', run_id=row.run.id) }}">#{{ row.number }}</a>{% if loop.first %} <span class="badge">latest</span>{% endif %}</td>
+            <td>{{ row.run.created_at|when }}</td>
+            <td class="hide-narrow">{{ row.run.run_by or "—" }}</td>
+            <td class="nowrap">{{ row.counts.pass }} ✓ · {{ row.counts.fail }} ✗ · {{ row.counts.not_run }} –</td>
+            <td>{{ status_badge(row.run.status) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">This test has not been run yet.</p>
+  {% endif %}
 {% endblock %}

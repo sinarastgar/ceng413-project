@@ -11,6 +11,11 @@ States move forward only, one step at a time:
   sprint of the project is active (one active sprint per project, as in Scrum).
 - A closed sprint is read-only: it keeps the requirements it ended with.
 - Adding or removing requirements never touches test cases or run history.
+
+Concurrency: changes to a sprint's requirements lock the sprint row, and a state
+change locks the project row (SELECT ... FOR UPDATE in PostgreSQL). So two people
+cannot start two sprints of one project at the same moment, and the same
+requirement cannot be linked twice by two requests at once.
 """
 
 from datetime import date
@@ -94,6 +99,14 @@ def addable_requirements(sprint: Sprint) -> list[Requirement]:
         for req in project_requirements(sprint.project)
         if req.id not in inside and not req.epic.archived
     ]
+
+
+def lock_sprint(sprint_id: int) -> Sprint:
+    """Load a sprint and lock its row until the transaction ends (no-op in SQLite)."""
+    sprint = db.session.get(Sprint, sprint_id, with_for_update=True)
+    if sprint is None:
+        abort(404)
+    return sprint
 
 
 def _require_open(sprint: Sprint) -> None:
@@ -191,7 +204,7 @@ def edit(sprint_id: int):
 
 @bp.post("/sprints/<int:sprint_id>/requirements")
 def add_requirements(sprint_id: int):
-    sprint = db.get_or_404(Sprint, sprint_id)
+    sprint = lock_sprint(sprint_id)
     _require_open(sprint)
     raw_ids = request.form.getlist("requirement_ids")
     if not raw_ids:
@@ -215,7 +228,7 @@ def add_requirements(sprint_id: int):
 
 @bp.post("/sprints/<int:sprint_id>/requirements/<int:requirement_id>/remove")
 def remove_requirement(sprint_id: int, requirement_id: int):
-    sprint = db.get_or_404(Sprint, sprint_id)
+    sprint = lock_sprint(sprint_id)
     _require_open(sprint)
     requirement = next((req for req in sprint.requirements if req.id == requirement_id), None)
     if requirement is None:
@@ -233,6 +246,10 @@ def remove_requirement(sprint_id: int, requirement_id: int):
 def change_state(sprint_id: int):
     """GET shows a confirmation page; POST moves the sprint to the state in `to`."""
     sprint = db.get_or_404(Sprint, sprint_id)
+    if request.method == "POST":
+        # Wait for any other state change in this project, then read the sprint again.
+        db.session.get(Project, sprint.project_id, with_for_update=True)
+        db.session.refresh(sprint)
     target = (request.form if request.method == "POST" else request.args).get("to", "")
     if target not in (PLANNED, ACTIVE, CLOSED):
         abort(400, description="Unknown sprint state.")

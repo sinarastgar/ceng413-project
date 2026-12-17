@@ -11,7 +11,7 @@
   </div>
 
   <dl class="facts">
-    <dt>Status</dt><dd><span class="status status-{{ requirement.status }}">{{ requirement.status }}</span></dd>
+    <dt>Status</dt><dd>{{ status_badge(requirement.status) }}</dd>
     <dt>Epic</dt>
     <dd>
       {{ requirement.epic.title }}
@@ -47,13 +47,15 @@
           <tr>
             <td><a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a></td>
             <td>{{ case.steps|length }}</td>
-            <td><span class="status status-{{ case.status }}">{{ case.status }}</span></td>
-            <td>{{ case.latest_run.created_at.strftime('%Y-%m-%d %H:%M') if case.latest_run else '—' }}</td>
+            <td>{{ status_badge(case.status) }}</td>
+            <td>
+              {% if case.latest_run %}<a href="{{ url_for('runs.detail', run_id=case.latest_run.id) }}">{{ case.latest_run.created_at|when }}</a>{% else %}—{% endif %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   {% else %}
-    <p class="empty">No tests are linked to this requirement yet, so its status is "waiting".</p>
+    <p class="empty">No tests are linked to this requirement yet, so it is waiting for tests (never verified).</p>
   {% endif %}
 {% endblock %}

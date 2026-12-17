@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Board · {{ sprint.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted">
+    <a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a> ·
+    <a href="{{ url_for('sprints.index', project_id=project.id) }}">Sprints</a> ·
+    <a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">{{ sprint.name }}</a>
+  </p>
+  <div class="page-head">
+    <h1>Board: {{ sprint.name }} <span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span></h1>
+    <p class="muted live-status" data-live-status aria-live="polite">Live: updates every {{ refresh_seconds }} seconds</p>
+  </div>
+  <div data-live-url="{{ url_for('board.sprint_board', sprint_id=sprint.id, fragment=1) }}" data-live-seconds="{{ refresh_seconds }}">
+    {% include "board/_columns.html" %}
+  </div>
+  <noscript><p class="muted">JavaScript is off: reload the page to see new results.</p></noscript>
+{% endblock %}

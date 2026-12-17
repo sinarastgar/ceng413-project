@@ -106,3 +106,50 @@ label.check input { margin-top: 4px; }
   /* A wide table scrolls on its own instead of making the whole page scroll sideways. */
   table { display: block; overflow-x: auto; }
 }
+
+/* Test execution, board and traceability (FR-18 – FR-24) */
+.note { background: #fff8e6; border: 1px solid #f0d58a; border-radius: 8px; padding: 8px 12px; }
+.status-pass { background: #e6f4ea; color: var(--pass); }
+.status-fail { background: #fde8e7; color: var(--fail); }
+fieldset.run-step { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 10px 14px; margin: 0; }
+fieldset.run-step legend { font-weight: 700; padding: 0 4px; }
+fieldset.run-step p { margin: 4px 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+form.stack label.choice { display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+label.choice.pass:has(input:checked) { background: #e6f4ea; border-color: var(--pass); color: var(--pass); }
+label.choice.fail:has(input:checked) { background: #fde8e7; border-color: var(--fail); color: var(--fail); }
+label.choice:not(.pass):not(.fail):has(input:checked) { background: #eceff4; border-color: var(--muted); }
+button:disabled { opacity: 0.6; cursor: wait; }
+.progress-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0 12px; }
+progress { width: 160px; height: 12px; accent-color: var(--pass); vertical-align: middle; }
+td progress { width: 70px; }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.column { background: #eef1f6; border-radius: 10px; padding: 10px; min-height: 120px; }
+.column h2 { font-size: 1rem; margin: 2px 4px 10px; display: flex; justify-content: space-between; }
+.column-failed h2 { color: var(--fail); }
+.column-verified h2 { color: var(--pass); }
+.column-waiting h2 { color: var(--wait); }
+.count { background: #fff; border-radius: 999px; padding: 0 8px; font-size: 0.85rem; }
+.req-card { margin-bottom: 8px; padding: 10px 12px; }
+.req-card p { margin: 2px 0; }
+.column-failed .req-card { border-left: 4px solid var(--fail); }
+.column-verified .req-card { border-left: 4px solid var(--pass); }
+.column-waiting .req-card { border-left: 4px solid var(--wait); }
+.live-status { font-size: 0.85rem; }
+.trace-req { margin: 8px 0; }
+.trace-req p { margin: 0 0 4px; }
+.trace-tests { margin: 0; padding-left: 18px; }
+.trace-tests li { margin: 4px 0; }
+.dot { display: inline-block; min-width: 1.5em; text-align: center; border-radius: 4px; font-size: 0.75rem;
+  font-weight: 700; margin-left: 2px; background: #eceff4; color: var(--muted); }
+.dot-pass { background: #e6f4ea; color: var(--pass); }
+.dot-fail { background: #fde8e7; color: var(--fail); }
+.only-narrow { display: none; }
+@media (max-width: 760px) {
+  .board { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .only-narrow { display: table-row; }
+}
+.hint { font-weight: 400; }

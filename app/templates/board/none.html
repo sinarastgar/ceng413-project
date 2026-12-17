@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Board · {{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted"><a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a></p>
+  <h1>Board</h1>
+  <p class="empty">This project has no sprints yet. The board shows the requirements of a sprint.</p>
+  {% if not project.archived %}<p><a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">New sprint</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Traceability · {{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted"><a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a></p>
+  <h1>Traceability</h1>
+  <p class="muted">Epic → requirement → test case → latest run → step results. Every status is computed from the latest run of each test.</p>
+  {% with progress=totals %}{% include "board/_progress.html" %}{% endwith %}
+  {% for epic in epics %}
+    <section class="trace-epic">
+      <h2>{{ epic.title }} <span class="priority priority-{{ epic.priority|lower }}">{{ epic.priority }}</span>{% if epic.archived %} <span class="badge">archived</span>{% endif %}</h2>
+      {% for req in by_epic[epic.id] %}
+        <div class="card trace-req">
+          <p><a href="{{ url_for('requirements.detail', requirement_id=req.id) }}"><strong>{{ req.code }}</strong></a> · {{ req.title }} {{ status_badge(req.status) }}
+            {% for sprint in req.sprints %}<a class="badge" href="{{ url_for('board.sprint_board', sprint_id=sprint.id) }}">{{ sprint.name }}</a>{% endfor %}</p>
+          {% if req.test_cases %}
+            <ul class="trace-tests">
+              {% for case in req.test_cases %}
+                <li>
+                  <a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a> {{ status_badge(case.status) }}
+                  {% if case.latest_run %}
+                    <span class="muted">· <a href="{{ url_for('runs.detail', run_id=case.latest_run.id) }}">latest run</a>:
+                      {% for r in case.latest_run.results %}<span class="dot dot-{{ r.result or 'none' }}" title="Step {{ r.position }}: {{ status_label(r.result) }}">{{ r.position }}</span>{% endfor %}</span>
+                  {% else %}<span class="muted">· not run yet</span>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted">No tests yet.</p>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="empty">No requirements under this epic.</p>
+      {% endfor %}
+    </section>
+  {% else %}
+    <p class="empty">No epics yet.</p>
+  {% endfor %}
+{% endblock %}

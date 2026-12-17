@@ -7,6 +7,8 @@
     <div class="row">
       <a class="button" href="{{ url_for('requirements.index', project_id=project.id) }}">Requirements</a>
       <a class="button" href="{{ url_for('sprints.index', project_id=project.id) }}">Sprints</a>
+      <a class="button" href="{{ url_for('board.project_board', project_id=project.id) }}">Board</a>
+      <a class="button secondary" href="{{ url_for('board.traceability', project_id=project.id) }}">Traceability</a>
       <a class="button secondary" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit</a>
       {{ post_button(url_for('projects.toggle_archive', project_id=project.id),
                      "Restore" if project.archived else "Archive", "secondary") }}

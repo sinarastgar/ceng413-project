@@ -6,9 +6,14 @@ stays correct even if two people added a step at the same moment.
 
 Test runs keep their own copy of each step (StepResult), so editing, moving or
 deleting steps never changes the history of earlier runs.
+
+Every change to the steps locks the test case row first (SELECT ... FOR UPDATE in
+PostgreSQL), as saving a run does (app/views/runs.py). Two changes to the same
+test case therefore happen one after the other, never at the same time.
 """
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from sqlalchemy.orm.exc import ObjectDeletedError
 
 from ..db import db
 from ..models import Project, Requirement, TestCase, TestStep
@@ -46,6 +51,26 @@ def ordered_steps(case: TestCase) -> list[TestStep]:
     return sorted(case.steps, key=lambda s: (s.position, s.id or 0))
 
 
+def lock_case(case_id: int) -> TestCase:
+    """Load a test case and lock its row until the transaction ends.
+    (SQLite, used by the unit tests, has no row locks and skips this.)"""
+    case = db.session.get(TestCase, case_id, with_for_update=True)
+    if case is None:
+        abort(404)
+    return case
+
+
+def lock_step(step_id: int) -> tuple[TestStep, TestCase]:
+    """A step and its locked test case, read again after waiting for the lock."""
+    step = db.get_or_404(TestStep, step_id)
+    case = lock_case(step.test_case_id)
+    try:
+        db.session.refresh(step)
+    except ObjectDeletedError:  # someone deleted it while we waited
+        abort(404)
+    return step, case
+
+
 def _requirement_field(
     project: Project, errors: FormErrors, current: Requirement | None
 ) -> Requirement | None:
@@ -76,10 +101,16 @@ def _read_step(errors: FormErrors) -> dict:
 
 
 def _case_page(case: TestCase, step_errors: FormErrors | None = None, step_form=None):
+    from .runs import run_rows, steps_changed_since  # runs.py imports this module
+
+    steps = ordered_steps(case)
+    latest = case.latest_run
     return render_template(
         "testcases/detail.html",
         case=case,
-        steps=ordered_steps(case),
+        steps=steps,
+        history=run_rows(case),
+        stale=latest is not None and steps_changed_since(latest, steps),
         requirement=case.requirement,
         project=project_of(case.requirement),
         step_errors=step_errors or FormErrors(),
@@ -160,7 +191,7 @@ def edit(case_id: int):
 
 @bp.post("/tests/<int:case_id>/steps")
 def add_step(case_id: int):
-    case = db.get_or_404(TestCase, case_id)
+    case = lock_case(case_id)
     errors = FormErrors()
     fields = _read_step(errors)
     if errors:
@@ -177,8 +208,7 @@ def add_step(case_id: int):
 
 @bp.post("/steps/<int:step_id>/move")
 def move_step(step_id: int):
-    step = db.get_or_404(TestStep, step_id)
-    case = step.test_case
+    step, case = lock_step(step_id)
     direction = request.form.get("direction", "")
     if direction not in ("up", "down"):
         abort(400, description="Direction must be 'up' or 'down'.")
@@ -202,6 +232,7 @@ def edit_step(step_id: int):
     errors = FormErrors()
     form = request.form
     if request.method == "POST":
+        step, _ = lock_step(step_id)
         fields = _read_step(errors)
         if not errors:
             step.action, step.expected = fields["action"], fields["expected"]
@@ -221,6 +252,7 @@ def delete_step(step_id: int):
     case = step.test_case
     if request.method == "GET":  # a confirmation page; the page itself needs no JavaScript
         return render_template("testcases/step_delete.html", step=step, case=case)
+    step, case = lock_step(step_id)
     position = step.position
     case.steps.remove(step)  # delete-orphan removes the row
     renumber(case)

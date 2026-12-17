@@ -19,6 +19,20 @@ REQ_VERIFIED = "verified"
 REQ_FAILED = "failed"
 REQ_WAITING = "waiting"
 
+STEP_RESULTS = (PASS, FAIL)  # a step left empty (None) was not run
+
+# How each value is shown on the pages.
+LABELS = {
+    PASS: "Pass",
+    FAIL: "Fail",
+    None: "Not run",
+    TEST_PASSED: "Passed",
+    TEST_FAILED: "Failed",
+    TEST_NOT_RUN: "Not run",
+    REQ_VERIFIED: "Verified",
+    REQ_WAITING: "Waiting for tests",
+}
+
 
 def case_status(step_results: list[str | None]) -> str:
     """Status of one test run, from the results of its steps.
@@ -56,4 +70,14 @@ def sprint_progress(requirement_statuses: list[str]) -> dict:
         REQ_FAILED: counts[REQ_FAILED],
         REQ_WAITING: counts[REQ_WAITING],
         "percent_verified": round(100 * verified / total) if total else 0,
+    }
+
+
+def result_counts(step_results: list[str | None]) -> dict:
+    """How many steps of one run passed, failed or were not run."""
+    counts = Counter(step_results)
+    return {
+        PASS: counts[PASS],
+        FAIL: counts[FAIL],
+        "not_run": len(step_results) - counts[PASS] - counts[FAIL],
     }

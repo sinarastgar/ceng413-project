@@ -1,0 +1,24 @@
+{% include "board/_progress.html" %}
+<div class="board">
+  {% for status, cards in columns.items() %}
+    <section class="column column-{{ status }}" aria-label="{{ status_label(status) }}">
+      <h2>{{ status_label(status) }} <span class="count">{{ cards|length }}</span></h2>
+      {% for card in cards %}
+        <article class="card req-card">
+          <p><a href="{{ url_for('requirements.detail', requirement_id=card.req.id) }}"><strong>{{ card.req.code }}</strong></a> · {{ card.req.title }}</p>
+          <p class="muted">{{ card.req.epic.title }} <span class="priority priority-{{ card.req.epic.priority|lower }}">{{ card.req.epic.priority }}</span></p>
+          {% if card.req.test_cases %}
+            <p class="muted">Tests: {{ card.tests.passed }} passed · {{ card.tests.failed }} failed · {{ card.tests.not_run }} not run</p>
+          {% else %}
+            <p class="muted">No tests yet, so it cannot be verified.</p>
+          {% endif %}
+          {% if card.last_run %}
+            <p class="muted">Last run: <a href="{{ url_for('runs.detail', run_id=card.last_run.id) }}">{{ card.last_run.created_at|when }}</a>{% if card.last_run.run_by %} by {{ card.last_run.run_by }}{% endif %}</p>
+          {% endif %}
+        </article>
+      {% else %}
+        <p class="empty">None.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>

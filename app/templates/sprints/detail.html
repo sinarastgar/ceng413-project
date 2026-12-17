@@ -9,6 +9,7 @@
   <div class="page-head">
     <h1>{{ sprint.name }} <span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span></h1>
     <div class="row">
+      <a class="button" href="{{ url_for('board.sprint_board', sprint_id=sprint.id) }}">Board</a>
       {% if sprint.state != "Closed" %}
         <a class="button secondary" href="{{ url_for('sprints.edit', sprint_id=sprint.id) }}">Edit</a>
       {% endif %}
@@ -20,6 +21,7 @@
 
   <dl class="facts">
     <dt>Dates</dt><dd>{% include "sprints/_dates.html" %}</dd>
+    <dt>Progress</dt><dd>{% with progress=sprint.progress %}{% include "board/_progress.html" %}{% endwith %}</dd>
     <dt>Lifecycle</dt>
     <dd>
       {% for state in ("Planned", "Active", "Closed") %}
@@ -44,7 +46,7 @@
             <td class="nowrap"><a href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a></td>
             <td>{{ req.title }}</td>
             <td class="hide-narrow">{{ req.epic.title }}{% if req.epic.archived %} <span class="badge">archived</span>{% endif %}</td>
-            <td><span class="status status-{{ req.status }}">{{ req.status }}</span></td>
+            <td>{{ status_badge(req.status) }}</td>
             <td>
               {% if sprint.state != "Closed" %}
                 {{ post_button(url_for('sprints.remove_requirement', sprint_id=sprint.id, requirement_id=req.id), "Remove", "link") }}
@@ -71,7 +73,7 @@
               <input type="checkbox" name="requirement_ids" value="{{ req.id }}">
               <span><strong>{{ req.code }}</strong> · {{ req.title }}
                 <span class="muted">({{ req.epic.title }})</span>
-                <span class="status status-{{ req.status }}">{{ req.status }}</span></span>
+                {{ status_badge(req.status) }}</span>
             </label>
           {% endfor %}
         </fieldset>

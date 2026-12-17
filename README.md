@@ -81,6 +81,11 @@ All settings come from environment variables. No secrets are in the code or the 
 | `/sprints/<id>` | Sprint with its requirements; add requirements here (FR-15) and remove them (FR-16) |
 | `/sprints/<id>/edit` | Edit name and dates of a sprint that is not closed (FR-14) |
 | `/sprints/<id>/state?to=Active\|Closed` | Confirmation page, then POST moves the sprint one state forward (FR-17) |
+| `/tests/<id>/run` | Run a test: Pass / Fail / Not run and a note for each step (FR-18, FR-19) |
+| `/runs/<id>` | One saved run with its step results and notes, as they were at run time (FR-24) |
+| `/sprints/<id>/board` | Live sprint board: columns Waiting for tests / Failed / Verified and the sprint progress (FR-22, FR-23) |
+| `/projects/<id>/board` | Opens the board of the project's active sprint |
+| `/projects/<id>/traceability` | Epic → requirement → test case → latest run → step results |
 | `/healthz` | Liveness: always 200 while the process runs |
 | `/readyz` | Readiness: 200 when the database answers, 503 when it does not (never shows its URL) |
 
@@ -92,6 +97,35 @@ All settings come from environment variables. No secrets are in the code or the 
 | B · Requirements | FR-05 – FR-08 | Code is unique per project (stored in upper case, `FR-05` suggested); acceptance criteria are required; no new requirements in an archived epic; the list hides archived epics unless that epic is picked; status (`waiting` / `failed` / `verified`) is computed from the latest run of each linked test, never stored; a wrong filter value returns 400 |
 | C · Test cases | FR-09 – FR-13 | A test case links only to a requirement of the same project whose epic is not archived; steps need an action and an expected result and are always numbered 1..n (every change renumbers them); a copy gets new, independent steps and no run history; earlier run results keep their own copy of each step, so editing or deleting steps never changes history |
 | D · Sprints | FR-14 – FR-17 | Sprint names are unique inside a project and the end date cannot be before the start date; a sprint holds only requirements of its own project (an archived epic's requirements cannot be added; one wrong id rejects the whole request); states only move forward, Planned → Active → Closed; a sprint starts only with at least one requirement and when no other sprint of the project is active; a closed sprint is read-only; adding or removing requirements never touches test cases or run history; no database schema change |
+| E · Execution and live status | FR-18 – FR-24 | See below |
+
+## How a result becomes a status (Block E)
+
+The rules from the briefing, in `app/status.py` (pure functions, unit tested):
+
+| If… | …then |
+| --- | --- |
+| any step of a run failed | the test **failed** |
+| every step of a run passed | the test **passed** |
+| some steps were not run and none failed (or the test never ran) | the test is **not run** |
+| any linked test failed | the requirement **failed** |
+| every linked test passed | the requirement is **verified** |
+| otherwise, including a requirement with **no tests** | the requirement is **waiting for tests** (never verified) |
+
+Sprint progress = the share of its requirements that are verified, plus the counts per status.
+
+- **Never stored.** Statuses are computed from the latest run of each test every time a page is read, so they can never go stale. Only the raw step results (`pass`, `fail` or empty) are stored.
+- **Live board.** The board page fetches its columns again every 5 seconds (`app/static/app.js`, a file because the Content Security Policy blocks inline scripts) and pauses while the tab is hidden. Without JavaScript a reload shows the same.
+- **Runs are history.** A run is saved once and never edited or deleted. Each step result keeps a copy of the step's text, so editing, moving or deleting steps later does not change earlier runs; their page says when the steps have changed since.
+- **Concurrency.** The run form carries a fingerprint of the steps it showed: if a step was changed before the run is saved, the run is refused (409) and the form shows the current steps. Saving a run and changing steps lock the test case row (`SELECT … FOR UPDATE`), sprint changes lock the sprint row and state changes lock the project row, so parallel requests are handled one after another. A one-time key per form, kept in the session, and a submit button that disables itself stop the same run from being saved twice.
+
+Known limits (decisions, not bugs):
+
+- The latest run decides a test's status even if steps were changed after it; the pages warn "run the test again" in that case.
+- A closed sprint shows the current status of its requirements, not a snapshot from the day it closed.
+- A test can run only when it has steps and its epic is not archived.
+- Who ran a test is a typed name ("Run by"); there are no user accounts (roles are an optional feature).
+- The duplicate-run key lives in the browser session, so two different browsers sending at the same moment both save a run (both are real runs).
 
 ## Engineering rules followed
 

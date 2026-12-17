@@ -341,11 +341,11 @@ def test_fr08_detail_shows_criteria_and_linked_tests(client):
     assert "Given a patient" in html
     for title in ("Book happy path", "Book a taken slot", "Book without login"):
         assert title in html
-    assert 'status-passed">passed' in html
-    assert 'status-failed">failed' in html
-    assert 'status-not_run">not_run' in html
+    assert 'status-passed">Passed' in html
+    assert 'status-failed">Failed' in html
+    assert 'status-not_run">Not run' in html
     # One linked test failed, so the requirement is failed (FR-21 rule).
-    assert 'status-failed">failed</span></dd>' in html
+    assert 'status-failed">Failed</span></dd>' in html
 
 
 def test_fr08_latest_run_decides_the_test_status(client):
@@ -357,14 +357,14 @@ def test_fr08_latest_run_decides_the_test_status(client):
     db.session.commit()
     db.session.expire_all()
     html = client.get(f"/requirements/{req.id}").get_data(as_text=True)
-    assert 'status-verified">verified' in html
+    assert 'status-verified">Verified' in html
 
 
 def test_fr08_requirement_without_tests_is_waiting(client):
     req = make_requirement(make_epic(make_project()))
     html = client.get(f"/requirements/{req.id}").get_data(as_text=True)
     assert "No tests are linked to this requirement yet" in html
-    assert 'status-waiting">waiting' in html
+    assert 'status-waiting">Waiting for tests' in html
 
 
 def test_fr08_user_text_is_escaped(client):

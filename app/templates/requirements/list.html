@@ -33,7 +33,7 @@
       <select name="status">
         <option value="">Any</option>
         {% for s in statuses %}
-          <option {% if wanted.status == s %}selected{% endif %}>{{ s }}</option>
+          <option value="{{ s }}" {% if wanted.status == s %}selected{% endif %}>{{ status_label(s) }}</option>
         {% endfor %}
       </select>
     </label>
@@ -64,7 +64,7 @@
             <td>{{ req.title }}</td>
             <td>{{ req.epic.title }}{% if req.epic.archived %} <span class="badge">archived</span>{% endif %}</td>
             <td><span class="priority priority-{{ req.epic.priority|lower }}">{{ req.epic.priority }}</span></td>
-            <td><span class="status status-{{ req.status }}">{{ req.status }}</span></td>
+            <td>{{ status_badge(req.status) }}</td>
             <td>{{ req.sprints|map(attribute='name')|join(', ') or '—' }}</td>
             <td>{{ req.test_cases|length }}</td>
           </tr>
