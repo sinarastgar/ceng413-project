@@ -60,7 +60,7 @@
       <tbody>
         {% for req in requirements %}
           <tr>
-            <td><a href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a></td>
+            <td class="nowrap"><a href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a></td>
             <td>{{ req.title }}</td>
             <td>{{ req.epic.title }}{% if req.epic.archived %} <span class="badge">archived</span>{% endif %}</td>
             <td><span class="priority priority-{{ req.epic.priority|lower }}">{{ req.epic.priority }}</span></td>

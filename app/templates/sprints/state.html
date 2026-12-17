@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}{{ verb }} sprint · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted"><a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">{{ sprint.name }}</a></p>
+  <h1>{{ verb }} "{{ sprint.name }}"?</h1>
+  <p>
+    The sprint moves from <span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span>
+    to <span class="state state-{{ target|lower }}">{{ target }}</span>
+    with {{ sprint.requirements|length }} requirement{{ '' if sprint.requirements|length == 1 else 's' }}.
+  </p>
+  <p class="muted">
+    {% if target == "Closed" %}A closed sprint is read-only and cannot be opened again.
+    {% else %}Only one sprint of a project can be active at a time. A started sprint cannot go back to Planned.{% endif %}
+  </p>
+  <form method="post" class="row">
+    {{ csrf() }}
+    <input type="hidden" name="to" value="{{ target }}">
+    <button type="submit">{{ verb }} sprint</button>
+    <a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">Cancel</a>
+  </form>
+{% endblock %}

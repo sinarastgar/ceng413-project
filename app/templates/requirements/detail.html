@@ -18,7 +18,13 @@
       <span class="priority priority-{{ requirement.epic.priority|lower }}">{{ requirement.epic.priority }}</span>
       {% if requirement.epic.archived %}<span class="badge">archived</span>{% endif %}
     </dd>
-    <dt>Sprints</dt><dd>{{ requirement.sprints|map(attribute='name')|join(', ') or 'Not in a sprint' }}</dd>
+    <dt>Sprints</dt>
+    <dd>
+      {% for sprint in requirement.sprints %}
+        <a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">{{ sprint.name }}</a>
+        <span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span>{% if not loop.last %}, {% endif %}
+      {% else %}Not in a sprint{% endfor %}
+    </dd>
   </dl>
 
   {% if requirement.description %}<p>{{ requirement.description }}</p>{% endif %}

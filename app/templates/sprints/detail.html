@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, post_button %}
+{% block title %}{{ sprint.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted">
+    <a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a> ·
+    <a href="{{ url_for('sprints.index', project_id=project.id) }}">Sprints</a>
+  </p>
+  <div class="page-head">
+    <h1>{{ sprint.name }} <span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span></h1>
+    <div class="row">
+      {% if sprint.state != "Closed" %}
+        <a class="button secondary" href="{{ url_for('sprints.edit', sprint_id=sprint.id) }}">Edit</a>
+      {% endif %}
+      {% if next_state and not state_blocked %}
+        <a class="button" href="{{ url_for('sprints.change_state', sprint_id=sprint.id, to=next_state) }}">{{ transitions[(sprint.state, next_state)] }} sprint</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <dl class="facts">
+    <dt>Dates</dt><dd>{% include "sprints/_dates.html" %}</dd>
+    <dt>Lifecycle</dt>
+    <dd>
+      {% for state in ("Planned", "Active", "Closed") %}
+        <span class="{{ 'step-now' if state == sprint.state else 'muted' }}">{{ state }}</span>{% if not loop.last %} → {% endif %}
+      {% endfor %}
+    </dd>
+  </dl>
+  {% if state_blocked %}
+    <p class="muted" role="note">To {{ transitions[(sprint.state, next_state)]|lower }} this sprint: {{ state_blocked }}</p>
+  {% endif %}
+  {% if sprint.state == "Closed" %}
+    <p class="muted">This sprint is closed and read-only. Open requirements can go into a new sprint.</p>
+  {% endif %}
+
+  <h2>Requirements ({{ sprint.requirements|length }})</h2>
+  {% if sprint.requirements %}
+    <table>
+      <thead><tr><th>Code</th><th>Requirement</th><th class="hide-narrow">Epic</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for req in sprint.requirements %}
+          <tr>
+            <td class="nowrap"><a href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a></td>
+            <td>{{ req.title }}</td>
+            <td class="hide-narrow">{{ req.epic.title }}{% if req.epic.archived %} <span class="badge">archived</span>{% endif %}</td>
+            <td><span class="status status-{{ req.status }}">{{ req.status }}</span></td>
+            <td>
+              {% if sprint.state != "Closed" %}
+                {{ post_button(url_for('sprints.remove_requirement', sprint_id=sprint.id, requirement_id=req.id), "Remove", "link") }}
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">No requirements in this sprint yet.</p>
+  {% endif %}
+
+  {% if sprint.state != "Closed" %}
+    <h3 id="add">Add requirements</h3>
+    {% if add_error %}<p class="error" role="alert">{{ add_error }}</p>{% endif %}
+    {% if addable %}
+      <form method="post" action="{{ url_for('sprints.add_requirements', sprint_id=sprint.id) }}" class="stack">
+        {{ csrf() }}
+        <fieldset class="picklist">
+          <legend class="muted">Requirements of {{ project.name }} that are not in this sprint</legend>
+          {% for req in addable %}
+            <label class="check">
+              <input type="checkbox" name="requirement_ids" value="{{ req.id }}">
+              <span><strong>{{ req.code }}</strong> · {{ req.title }}
+                <span class="muted">({{ req.epic.title }})</span>
+                <span class="status status-{{ req.status }}">{{ req.status }}</span></span>
+            </label>
+          {% endfor %}
+        </fieldset>
+        <div class="row"><button type="submit">Add to sprint</button></div>
+      </form>
+    {% else %}
+      <p class="empty">Every requirement of this project is already in the sprint, or there are no requirements yet.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sprints · {{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted"><a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a></p>
+  <div class="page-head">
+    <h1>Sprints</h1>
+    {% if not project.archived %}
+      <a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">New sprint</a>
+    {% endif %}
+  </div>
+  {% if sprints %}
+    <table>
+      <thead><tr><th>Sprint</th><th>State</th><th>Dates</th><th>Requirements</th></tr></thead>
+      <tbody>
+        {% for sprint in sprints %}
+          <tr>
+            <td><a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">{{ sprint.name }}</a></td>
+            <td><span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span></td>
+            <td>{% include "sprints/_dates.html" %}</td>
+            <td><a href="{{ url_for('requirements.index', project_id=project.id, sprint=sprint.id) }}">{{ sprint.requirements|length }}</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">No sprints yet.{% if not project.archived %} Create one, then add requirements to it.{% endif %}</p>
+  {% endif %}
+{% endblock %}

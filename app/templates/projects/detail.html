@@ -6,6 +6,7 @@
     <h1>{{ project.name }} {% if project.archived %}<span class="badge">archived</span>{% endif %}</h1>
     <div class="row">
       <a class="button" href="{{ url_for('requirements.index', project_id=project.id) }}">Requirements</a>
+      <a class="button" href="{{ url_for('sprints.index', project_id=project.id) }}">Sprints</a>
       <a class="button secondary" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit</a>
       {{ post_button(url_for('projects.toggle_archive', project_id=project.id),
                      "Restore" if project.archived else "Archive", "secondary") }}
@@ -28,13 +29,15 @@
             <td><strong>{{ epic.title }}</strong><br><span class="muted">{{ epic.description }}</span></td>
             <td><span class="priority priority-{{ epic.priority|lower }}">{{ epic.priority }}</span></td>
             <td><a href="{{ url_for('requirements.index', project_id=project.id, epic=epic.id) }}">{{ epic.requirements|length }}</a></td>
-            <td class="row">
-              {% if not epic.archived %}
-                <a href="{{ url_for('requirements.create', project_id=project.id, epic=epic.id) }}">Add requirement</a>
-              {% endif %}
-              <a href="{{ url_for('projects.edit_epic', epic_id=epic.id) }}">Edit</a>
-              {{ post_button(url_for('projects.toggle_epic_archive', epic_id=epic.id),
-                             "Restore" if epic.archived else "Archive", "link") }}
+            <td>
+              <div class="row actions">
+                {% if not epic.archived %}
+                  <a href="{{ url_for('requirements.create', project_id=project.id, epic=epic.id) }}">Add requirement</a>
+                {% endif %}
+                <a href="{{ url_for('projects.edit_epic', epic_id=epic.id) }}">Edit</a>
+                {{ post_button(url_for('projects.toggle_epic_archive', epic_id=epic.id),
+                               "Restore" if epic.archived else "Archive", "link") }}
+              </div>
             </td>
           </tr>
         {% endfor %}

@@ -76,6 +76,11 @@ All settings come from environment variables. No secrets are in the code or the 
 | `/tests/<id>/edit` | Edit a test case, or link it to another requirement of the same project (FR-12) |
 | `/tests/<id>/copy` | Copy a test case with its steps (FR-13) |
 | `/steps/<id>/move`, `/steps/<id>/edit`, `/steps/<id>/delete` | Move a step up or down, edit it, delete it after a confirmation page (FR-11) |
+| `/projects/<id>/sprints` | Sprints of a project, with state, dates and requirement count |
+| `/projects/<id>/sprints/new` | New sprint; it starts as Planned (FR-14) |
+| `/sprints/<id>` | Sprint with its requirements; add requirements here (FR-15) and remove them (FR-16) |
+| `/sprints/<id>/edit` | Edit name and dates of a sprint that is not closed (FR-14) |
+| `/sprints/<id>/state?to=Active\|Closed` | Confirmation page, then POST moves the sprint one state forward (FR-17) |
 | `/healthz` | Liveness: always 200 while the process runs |
 | `/readyz` | Readiness: 200 when the database answers, 503 when it does not (never shows its URL) |
 
@@ -86,6 +91,7 @@ All settings come from environment variables. No secrets are in the code or the 
 | A · Projects and epics | FR-01 – FR-04 | Archive hides a project or epic; it can be restored |
 | B · Requirements | FR-05 – FR-08 | Code is unique per project (stored in upper case, `FR-05` suggested); acceptance criteria are required; no new requirements in an archived epic; the list hides archived epics unless that epic is picked; status (`waiting` / `failed` / `verified`) is computed from the latest run of each linked test, never stored; a wrong filter value returns 400 |
 | C · Test cases | FR-09 – FR-13 | A test case links only to a requirement of the same project whose epic is not archived; steps need an action and an expected result and are always numbered 1..n (every change renumbers them); a copy gets new, independent steps and no run history; earlier run results keep their own copy of each step, so editing or deleting steps never changes history |
+| D · Sprints | FR-14 – FR-17 | Sprint names are unique inside a project and the end date cannot be before the start date; a sprint holds only requirements of its own project (an archived epic's requirements cannot be added; one wrong id rejects the whole request); states only move forward, Planned → Active → Closed; a sprint starts only with at least one requirement and when no other sprint of the project is active; a closed sprint is read-only; adding or removing requirements never touches test cases or run history; no database schema change |
 
 ## Engineering rules followed
 

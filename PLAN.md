@@ -137,7 +137,7 @@ Today is Saturday 5 December. There are 17 days until the presentation.
 - [x] Deploy to VibeHub at the end of the week (first release 16 Dec, `20261216.2`)
 
 ### Week 2 · Mon 14 – Fri 18 Dec · Core flow (FR-14 – FR-24)
-- [ ] Sprints: create, add/remove requirements, states (FR-14 – 17)
+- [x] Sprints: create, add/remove requirements, states (FR-14 – 17)
 - [ ] Test execution with step results and notes (FR-18 – 19)
 - [ ] Derived status functions + their unit tests (FR-20 – 22)
 - [ ] Sprint board with auto refresh, run history (FR-23 – 24)

@@ -88,3 +88,21 @@ form.filters label { display: grid; gap: 4px; font-weight: 600; font-size: 0.875
 table.steps td:first-child { width: 3ch; font-weight: 700; color: var(--muted); }
 .step-actions { gap: 10px; white-space: nowrap; }
 button.danger { background: var(--fail); border-color: var(--fail); }
+
+/* Sprints (FR-14 – FR-17) */
+.state { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; vertical-align: middle; }
+.state-planned { background: #eceff4; color: var(--muted); }
+.state-active { background: #e7efff; color: var(--accent); }
+.state-closed { background: #1d2330; color: #fff; }
+.step-now { font-weight: 700; }
+fieldset.picklist { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 12px; margin: 0; }
+form.stack label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+label.check input { margin-top: 4px; }
+.nowrap { white-space: nowrap; }
+.row.actions { gap: 4px 12px; }
+@media (max-width: 480px) {
+  .hide-narrow { display: none; }
+  th, td { padding: 8px 6px; }
+  /* A wide table scrolls on its own instead of making the whole page scroll sideways. */
+  table { display: block; overflow-x: auto; }
+}

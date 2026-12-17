@@ -1,0 +1,3 @@
+{%- if sprint.start_date or sprint.end_date -%}
+  {{ sprint.start_date.isoformat() if sprint.start_date else "?" }} → {{ sprint.end_date.isoformat() if sprint.end_date else "?" }}
+{%- else -%}<span class="muted">No dates</span>{%- endif -%}

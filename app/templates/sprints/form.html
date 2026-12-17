@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, csrf %}
+{% block title %}{{ "Edit sprint" if sprint else "New sprint" }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted">
+    <a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a> ·
+    <a href="{{ url_for('sprints.index', project_id=project.id) }}">Sprints</a>
+  </p>
+  <h1>{{ "Edit sprint" if sprint else "New sprint" }}</h1>
+  {% if not sprint %}<p class="muted">A new sprint starts as <strong>Planned</strong>.</p>{% endif %}
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <label>Name
+      <input name="name" maxlength="120" required value="{{ form.get('name', '') }}" placeholder="Sprint 1">
+      {{ field_error(errors, 'name') }}
+    </label>
+    <div class="row">
+      <label>Start date
+        <input type="date" name="start_date" value="{{ form.get('start_date', '') }}">
+        {{ field_error(errors, 'start_date') }}
+      </label>
+      <label>End date
+        <input type="date" name="end_date" value="{{ form.get('end_date', '') }}">
+        {{ field_error(errors, 'end_date') }}
+      </label>
+    </div>
+    <div class="row">
+      <button type="submit">Save</button>
+      <a href="{{ url_for('sprints.detail', sprint_id=sprint.id) if sprint else url_for('sprints.index', project_id=project.id) }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
