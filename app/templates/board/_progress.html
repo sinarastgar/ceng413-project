@@ -1,6 +1,6 @@
 {# FR-22: sprint progress from its requirements' derived statuses #}
+{% from "_macros.html" import requirement_bar %}
 <div class="progress-box">
-  <progress max="100" value="{{ progress.percent_verified }}" aria-label="Verified requirements">{{ progress.percent_verified }}%</progress>
-  <span class="nowrap"><strong>{{ progress.percent_verified }}%</strong> verified</span>
-  <span class="nowrap muted">{{ progress.verified }} verified · {{ progress.failed }} failed · {{ progress.waiting }} waiting · {{ progress.total }} total</span>
+  <p class="progress-figure"><strong>{{ progress.percent_verified }}%</strong> of requirements verified</p>
+  {{ requirement_bar(progress, "Sprint progress") }}
 </div>

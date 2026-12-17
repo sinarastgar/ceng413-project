@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from "_macros.html" import field_error, csrf, post_button %}
 {% block title %}{{ case.title }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{% with here=case.title, crumb_case=None %}{% include "testcases/_breadcrumb.html" %}{% endwith %}{% endblock %}
 {% block content %}
-  {% with case=None %}{% include "testcases/_breadcrumb.html" %}{% endwith %}
   <div class="page-head">
     <h1>{{ case.title }}</h1>
     <div class="row">
       {% if steps and not requirement.epic.archived %}
-        <a class="button" href="{{ url_for('runs.new', case_id=case.id) }}">Run test</a>
+        <a class="button" href="{{ url_for('runs.new', case_id=case.id) }}">{{ icon("play") }}Run test</a>
       {% endif %}
       <a class="button secondary" href="{{ url_for('testcases.edit', case_id=case.id) }}">Edit</a>
       <a class="button secondary" href="{{ url_for('testcases.copy', case_id=case.id) }}">Copy</a>
@@ -16,7 +16,7 @@
 
   <dl class="facts">
     <dt>Requirement</dt>
-    <dd><a href="{{ url_for('requirements.detail', requirement_id=requirement.id) }}">{{ requirement.code }}</a> · {{ requirement.title }}</dd>
+    <dd><a class="code" href="{{ url_for('requirements.detail', requirement_id=requirement.id) }}">{{ requirement.code }}</a> {{ requirement.title }}</dd>
     <dt>Status</dt><dd>{{ status_badge(case.status) }}</dd>
     <dt>Runs</dt><dd>{% if case.runs %}<a href="#history">{{ case.runs|length }}</a>{% else %}0{% endif %}</dd>
   </dl>
@@ -25,7 +25,7 @@
   {% endif %}
 
   <h2>Preconditions</h2>
-  {% if case.preconditions %}<div class="criteria">{{ case.preconditions }}</div>{% else %}<p class="empty">None.</p>{% endif %}
+  {% if case.preconditions %}<div class="criteria">{{ case.preconditions }}</div>{% else %}<p class="muted">None: the test starts from a fresh session.</p>{% endif %}
 
   <h2 id="steps">Steps</h2>
   {% if steps %}
@@ -37,22 +37,22 @@
             <td>{{ step.position }}</td>
             <td class="pre">{{ step.action }}</td>
             <td class="pre">{{ step.expected }}</td>
-            <td class="row step-actions">
+            <td><div class="row step-actions">
               {% if not loop.first %}
                 <form method="post" action="{{ url_for('testcases.move_step', step_id=step.id) }}" class="inline">
                   {{ csrf() }}<input type="hidden" name="direction" value="up">
-                  <button type="submit" class="link" aria-label="Move step {{ step.position }} up">↑ Up</button>
+                  <button type="submit" class="link" aria-label="Move step {{ step.position }} up">Up</button>
                 </form>
               {% endif %}
               {% if not loop.last %}
                 <form method="post" action="{{ url_for('testcases.move_step', step_id=step.id) }}" class="inline">
                   {{ csrf() }}<input type="hidden" name="direction" value="down">
-                  <button type="submit" class="link" aria-label="Move step {{ step.position }} down">↓ Down</button>
+                  <button type="submit" class="link" aria-label="Move step {{ step.position }} down">Down</button>
                 </form>
               {% endif %}
               <a href="{{ url_for('testcases.edit_step', step_id=step.id) }}">Edit</a>
               <a href="{{ url_for('testcases.delete_step', step_id=step.id) }}">Delete</a>
-            </td>
+            </div></td>
           </tr>
         {% endfor %}
       </tbody>
@@ -61,8 +61,8 @@
     <p class="empty">No steps yet. A test case needs at least one step before it can be run.</p>
   {% endif %}
 
-  <h3>Add step {{ steps|length + 1 }}</h3>
-  <form method="post" action="{{ url_for('testcases.add_step', case_id=case.id) }}" class="stack">
+  <form method="post" action="{{ url_for('testcases.add_step', case_id=case.id) }}" class="stack panel add-step" aria-labelledby="add-step">
+    <h3 id="add-step" class="panel-title">Add step {{ steps|length + 1 }}</h3>
     {{ csrf() }}
     <label>Action
       <textarea name="action" rows="2" required maxlength="2000">{{ step_form.get('action', '') }}</textarea>
@@ -72,27 +72,27 @@
       <textarea name="expected" rows="2" required maxlength="2000">{{ step_form.get('expected', '') }}</textarea>
       {{ field_error(step_errors, 'expected') }}
     </label>
-    <div class="row"><button type="submit">Add step</button></div>
+    <div class="row"><button type="submit" class="secondary">Add step</button></div>
   </form>
 
   {# FR-24: every run of this test, newest first. Runs are never changed or deleted. #}
   <h2 id="history">Run history</h2>
   {% if history %}
     <table>
-      <thead><tr><th>Run</th><th>When</th><th class="hide-narrow">By</th><th>Steps</th><th>Result</th></tr></thead>
+      <thead><tr><th>Run</th><th>When</th><th class="hide-narrow">By</th><th class="hide-narrow">Steps</th><th>Result</th></tr></thead>
       <tbody>
         {% for row in history %}
           <tr>
             <td class="nowrap"><a href="{{ url_for('runs.detail', run_id=row.run.id) }}">#{{ row.number }}</a>{% if loop.first %} <span class="badge">latest</span>{% endif %}</td>
             <td>{{ row.run.created_at|when }}</td>
             <td class="hide-narrow">{{ row.run.run_by or "—" }}</td>
-            <td class="nowrap">{{ row.counts.pass }} ✓ · {{ row.counts.fail }} ✗ · {{ row.counts.not_run }} –</td>
+            <td class="nowrap hide-narrow">{{ row.counts.pass }} passed, {{ row.counts.fail }} failed, {{ row.counts.not_run }} not run</td>
             <td>{{ status_badge(row.run.status) }}</td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   {% else %}
-    <p class="empty">This test has not been run yet.</p>
+    <p class="empty">This test has not been run yet, so it counts as not run.</p>
   {% endif %}
 {% endblock %}

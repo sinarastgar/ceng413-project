@@ -6,6 +6,7 @@ from sqlalchemy import select
 from ..db import db
 from ..models import PRIORITIES, Epic, Project
 from .forms import FormErrors, choice_field, text_field
+from .stats import project_overview, project_summary
 
 bp = Blueprint("projects", __name__)
 
@@ -15,7 +16,12 @@ def index():
     show_archived = request.args.get("archived") == "1"
     query = select(Project).where(Project.archived == show_archived).order_by(Project.id)
     projects = db.session.scalars(query).all()
-    return render_template("projects/list.html", projects=projects, show_archived=show_archived)
+    return render_template(
+        "projects/list.html",
+        projects=projects,
+        summaries={project.id: project_summary(project) for project in projects},
+        show_archived=show_archived,
+    )
 
 
 def _project_form(project: Project | None):
@@ -60,16 +66,20 @@ def toggle_archive(project_id: int):
 @bp.get("/projects/<int:project_id>")
 def detail(project_id: int):
     project = db.get_or_404(Project, project_id)
-    show_archived = request.args.get("archived") == "1"
-    epics = [epic for epic in project.epics if epic.archived == show_archived]
+    return _detail_page(project, request.args.get("archived") == "1", FormErrors(), {})
+
+
+def _detail_page(project: Project, show_archived: bool, errors: FormErrors, form):
+    """The project overview (Phase 7): live numbers, the verification map and the epics."""
     return render_template(
         "projects/detail.html",
         project=project,
-        epics=epics,
+        epics=[epic for epic in project.epics if epic.archived == show_archived],
+        overview=None if show_archived else project_overview(project),
         show_archived=show_archived,
         priorities=PRIORITIES,
-        errors=FormErrors(),
-        form={},
+        errors=errors,
+        form=form,
     )
 
 
@@ -88,16 +98,7 @@ def create_epic(project_id: int):
     errors = FormErrors()
     fields = _read_epic(errors)
     if errors:
-        epics = [epic for epic in project.epics if not epic.archived]
-        return render_template(
-            "projects/detail.html",
-            project=project,
-            epics=epics,
-            show_archived=False,
-            priorities=PRIORITIES,
-            errors=errors,
-            form=request.form,
-        ), 400
+        return _detail_page(project, False, errors, request.form), 400
     db.session.add(Epic(project=project, **fields))
     db.session.commit()
     flash("Epic created.")

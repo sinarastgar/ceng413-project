@@ -1,13 +1,12 @@
 {% extends "base.html" %}
+{% from "_macros.html" import crumbs %}
 {% block title %}{{ requirement.code }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (project.name, url_for('projects.detail', project_id=project.id)),
+                            ("Requirements", url_for('requirements.index', project_id=project.id)), (requirement.code, None)]) }}{% endblock %}
 {% block content %}
-  <p class="muted">
-    <a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a> ·
-    <a href="{{ url_for('requirements.index', project_id=project.id) }}">Requirements</a>
-  </p>
   <div class="page-head">
-    <h1>{{ requirement.code }} · {{ requirement.title }}</h1>
-    <a class="button secondary" href="{{ url_for('requirements.edit', requirement_id=requirement.id) }}">Edit</a>
+    <h1><span class="code">{{ requirement.code }}</span> {{ requirement.title }}</h1>
+    <a class="button secondary" href="{{ url_for('requirements.edit', requirement_id=requirement.id) }}">Edit requirement</a>
   </div>
 
   <dl class="facts">
@@ -27,13 +26,13 @@
     </dd>
   </dl>
 
-  {% if requirement.description %}<p>{{ requirement.description }}</p>{% endif %}
+  {% if requirement.description %}<p class="prose">{{ requirement.description }}</p>{% endif %}
 
   <h2>Acceptance criteria</h2>
   <div class="criteria">{{ requirement.acceptance_criteria }}</div>
 
   {# FR-08: the tests linked to this requirement and the status of their latest run #}
-  <div class="page-head">
+  <div class="section-head">
     <h2>Linked tests</h2>
     {% if not requirement.epic.archived %}
       <a class="button" href="{{ url_for('testcases.create', requirement_id=requirement.id) }}">New test case</a>
@@ -41,14 +40,14 @@
   </div>
   {% if requirement.test_cases %}
     <table>
-      <thead><tr><th>Test case</th><th>Steps</th><th>Status</th><th>Last run</th></tr></thead>
+      <thead><tr><th>Test case</th><th class="num">Steps</th><th>Status</th><th class="hide-narrow">Last run</th></tr></thead>
       <tbody>
         {% for case in requirement.test_cases %}
           <tr>
             <td><a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a></td>
-            <td>{{ case.steps|length }}</td>
+            <td class="num">{{ case.steps|length }}</td>
             <td>{{ status_badge(case.status) }}</td>
-            <td>
+            <td class="hide-narrow nowrap">
               {% if case.latest_run %}<a href="{{ url_for('runs.detail', run_id=case.latest_run.id) }}">{{ case.latest_run.created_at|when }}</a>{% else %}—{% endif %}
             </td>
           </tr>

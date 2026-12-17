@@ -182,7 +182,8 @@ application.
 - [x] Idempotent, insert-only seed: `flask --app wsgi seed-demo` or `SEED_DEMO=1`.
 - [x] The demo script (section 6) runs on DentEase data, step by step in
   [DEMO.md](DEMO.md).
-- [ ] Seed the live VibeHub database (needs the student's approval).
+- [x] Seed the live VibeHub database: done 17 Dec 2026 with the student's approval
+  (`SEED_DEMO=1`, configuration release `20261217.5.1`).
 
 ---
 
@@ -192,4 +193,26 @@ application.
 | --- | --- | --- | --- |
 | TD-1 | **Gunicorn home directory permission.** The user is created with `--no-create-home`, so at start-up gunicorn logs `Control server error: [Errno 13] Permission denied: '/home/appuser'`. The app still serves requests. | An error line in every start-up log; the gunicorn control server does not run. Fix options: give gunicorn a writable directory it may use, or turn the control server off in `gunicorn.conf.py`. Also present before the 16 Dec Dockerfile fix. | 16 Dec 2026, local image test |
 | TD-2 | **Pin the base image by digest.** `FROM python:3.13.18-slim-trixie` is pinned by tag only; a tag can be pushed again with different content. | Reproducible, tamper-proof builds: use `python:3.13.18-slim-trixie@sha256:…` and update the digest on purpose (for example when a new Debian security release lands). | 16 Dec 2026, image-scan fix |
+
+---
+
+## 9. Interface redesign (Phase 7)
+
+Started 17 Dec 2026, after FR-01 – FR-24 and the demo data. Presentation only:
+same routes, same form fields, same database schema, no new dependency.
+
+- [x] One layout for every page: sidebar with the project's sections, breadcrumb
+  trail, skip link, one stylesheet with named colours (`app/static/style.css`).
+- [x] Project overview with real numbers (`app/views/stats.py`) and the
+  verification map (one tile per requirement).
+- [x] Board: split progress bar with a colour key, test squares on each card,
+  short outline on a card that moved in a live update.
+- [x] Status icons as same-origin SVG files, so the CSP stays `default-src 'self'`.
+- [x] Empty states that say what to do next; confirmation pages that say what
+  will change.
+- [x] Desktop, tablet (768 px) and phone (375 px) checked in the browser; text
+  contrast at least 4.5:1.
+- [x] Regression tests: `tests/test_ui.py` (numbers match the database, navigation
+  on every page, no inline style or script, empty states, confirmation pages).
+- [ ] Build and deploy (needs the student's approval).
 

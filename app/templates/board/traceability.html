@@ -1,16 +1,21 @@
 {% extends "base.html" %}
+{% from "_macros.html" import crumbs %}
 {% block title %}Traceability · {{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (project.name, url_for('projects.detail', project_id=project.id)), ("Traceability", None)]) }}{% endblock %}
 {% block content %}
-  <p class="muted"><a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a></p>
-  <h1>Traceability</h1>
-  <p class="muted">Epic → requirement → test case → latest run → step results. Every status is computed from the latest run of each test.</p>
+  <div class="page-head">
+    <div>
+      <h1>Traceability</h1>
+      <p class="page-sub">Epic, requirement, test case, latest run and its step results. Every status is computed from the latest run of each test.</p>
+    </div>
+  </div>
   {% with progress=totals %}{% include "board/_progress.html" %}{% endwith %}
   {% for epic in epics %}
     <section class="trace-epic">
       <h2>{{ epic.title }} <span class="priority priority-{{ epic.priority|lower }}">{{ epic.priority }}</span>{% if epic.archived %} <span class="badge">archived</span>{% endif %}</h2>
       {% for req in by_epic[epic.id] %}
         <div class="card trace-req">
-          <p><a href="{{ url_for('requirements.detail', requirement_id=req.id) }}"><strong>{{ req.code }}</strong></a> · {{ req.title }} {{ status_badge(req.status) }}
+          <p class="trace-head"><a class="code" href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a> <span>{{ req.title }}</span> {{ status_badge(req.status) }}
             {% for sprint in req.sprints %}<a class="badge" href="{{ url_for('board.sprint_board', sprint_id=sprint.id) }}">{{ sprint.name }}</a>{% endfor %}</p>
           {% if req.test_cases %}
             <ul class="trace-tests">
@@ -18,14 +23,14 @@
                 <li>
                   <a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a> {{ status_badge(case.status) }}
                   {% if case.latest_run %}
-                    <span class="muted">· <a href="{{ url_for('runs.detail', run_id=case.latest_run.id) }}">latest run</a>:
-                      {% for r in case.latest_run.results %}<span class="dot dot-{{ r.result or 'none' }}" title="Step {{ r.position }}: {{ status_label(r.result) }}">{{ r.position }}</span>{% endfor %}</span>
-                  {% else %}<span class="muted">· not run yet</span>{% endif %}
+                    <span class="muted"><a href="{{ url_for('runs.detail', run_id=case.latest_run.id) }}">Latest run</a> steps:
+                      {% for r in case.latest_run.results %}<span class="dot dot-{{ r.result or 'none' }}" title="Step {{ r.position }}: {{ status_label(r.result) }}"><span class="sr-only">Step </span>{{ r.position }}<span class="sr-only">: {{ status_label(r.result) }}</span></span>{% endfor %}</span>
+                  {% else %}<span class="muted">Not run yet</span>{% endif %}
                 </li>
               {% endfor %}
             </ul>
           {% else %}
-            <p class="muted">No tests yet.</p>
+            <p class="muted">No tests yet, so it waits for tests.</p>
           {% endif %}
         </div>
       {% else %}
@@ -33,6 +38,6 @@
       {% endfor %}
     </section>
   {% else %}
-    <p class="empty">No epics yet.</p>
+    <p class="empty">No epics yet. Add an epic and its requirements on the <a href="{{ url_for('projects.detail', project_id=project.id) }}">overview</a>.</p>
   {% endfor %}
 {% endblock %}

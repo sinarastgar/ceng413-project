@@ -1,11 +1,18 @@
 {% extends "base.html" %}
-{% from "_macros.html" import field_error, csrf %}
+{% from "_macros.html" import field_error, csrf, crumbs %}
 {% block title %}{{ "Edit " ~ requirement.code if requirement else "New requirement" }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (project.name, url_for('projects.detail', project_id=project.id)),
+                            ("Requirements", url_for('requirements.index', project_id=project.id))]
+                           + ([(requirement.code, url_for('requirements.detail', requirement_id=requirement.id)), ("Edit", None)] if requirement else [("New requirement", None)])) }}{% endblock %}
 {% block content %}
-  <h1>{{ "Edit requirement " ~ requirement.code if requirement else "New requirement" }}</h1>
-  <p class="muted">Project: {{ project.name }}</p>
+  <div class="page-head">
+    <div>
+      <h1>{{ "Edit requirement " ~ requirement.code if requirement else "New requirement" }}</h1>
+      <p class="page-sub">Write criteria a tester can check one by one. The status is never set by hand: it comes from test runs.</p>
+    </div>
+  </div>
   {% if not epics %}
-    <p class="empty">This project has no active epic. <a href="{{ url_for('projects.detail', project_id=project.id) }}">Add an epic first.</a></p>
+    <p class="empty">This project has no active epic, and every requirement belongs to one. <a href="{{ url_for('projects.detail', project_id=project.id) }}">Add an epic first.</a></p>
   {% else %}
     <form method="post" class="stack">
       {{ csrf() }}
@@ -22,6 +29,7 @@
       </label>
       <label>Code
         <input name="code" maxlength="20" required value="{{ form.get('code', '') }}" placeholder="FR-05">
+        <span class="field-help">Unique in this project, for example FR-05.</span>
         {{ field_error(errors, 'code') }}
       </label>
       <label>Title
@@ -38,8 +46,8 @@
         {{ field_error(errors, 'acceptance_criteria') }}
       </label>
       <div class="row">
-        <button type="submit">Save</button>
-        <a href="{{ url_for('requirements.detail', requirement_id=requirement.id) if requirement else url_for('requirements.index', project_id=project.id) }}">Cancel</a>
+        <button type="submit">{{ "Save changes" if requirement else "Create requirement" }}</button>
+        <a class="button secondary" href="{{ url_for('requirements.detail', requirement_id=requirement.id) if requirement else url_for('requirements.index', project_id=project.id) }}">Cancel</a>
       </div>
     </form>
   {% endif %}

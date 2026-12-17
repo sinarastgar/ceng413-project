@@ -11,3 +11,45 @@
     {{ csrf() }}<button type="submit" class="{{ cls }}">{{ label }}</button>
   </form>
 {%- endmacro %}
+
+{# Breadcrumb trail: a list of (label, url); the last item is the current page. #}
+{% macro crumbs(items) -%}
+  <ol>
+    {% for label, url in items %}
+      {% if loop.last %}<li aria-current="page">{{ label }}</li>
+      {% else %}<li><a href="{{ url }}">{{ label }}</a></li>{% endif %}
+    {% endfor %}
+  </ol>
+{%- endmacro %}
+
+{# A split bar, drawn as SVG so the CSP needs no inline styles. parts = segments(...) #}
+{% macro segbar(parts, label) -%}
+  <svg class="segbar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="{{ label }}">
+    <rect class="seg-track" width="100" height="10"></rect>
+    {%- for part in parts %}
+      <rect class="seg seg-{{ part.key }}" x="{{ part.x }}" width="{{ part.width }}" height="10"></rect>
+    {%- endfor %}
+  </svg>
+{%- endmacro %}
+
+{# The colour key under a bar: items are (key, count, words). #}
+{% macro legend(items, total=None, total_words="total") -%}
+  <ul class="legend">
+    {% for key, count, words in items %}<li class="key-{{ key }}">{{ count }} {{ words }}</li>{% endfor %}
+    {% if total is not none %}<li class="key-total">{{ total }} {{ total_words }}</li>{% endif %}
+  </ul>
+{%- endmacro %}
+
+{# Requirement split (verified / failed / waiting): bar plus key. p = sprint_progress(...) #}
+{% macro requirement_bar(p, label="Requirements") -%}
+  {{ segbar(segments([("verified", p.verified), ("failed", p.failed), ("waiting", p.waiting)]),
+            label ~ ": " ~ p.verified ~ " verified, " ~ p.failed ~ " failed, " ~ p.waiting ~ " waiting of " ~ p.total) }}
+  {{ legend([("verified", p.verified, "verified"), ("failed", p.failed, "failed"), ("waiting", p.waiting, "waiting")], p.total) }}
+{%- endmacro %}
+
+{# Test-case split (passed / failed / not run). t = stats.test_counts(...) #}
+{% macro test_bar(t) -%}
+  {{ segbar(segments([("passed", t.passed), ("failed", t.failed), ("not_run", t.not_run)]),
+            "Test cases: " ~ t.passed ~ " passed, " ~ t.failed ~ " failed, " ~ t.not_run ~ " not run of " ~ t.total) }}
+  {{ legend([("passed", t.passed, "passed"), ("failed", t.failed, "failed"), ("not_run", t.not_run, "not run")], t.total) }}
+{%- endmacro %}

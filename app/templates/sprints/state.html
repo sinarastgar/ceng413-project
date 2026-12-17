@@ -1,22 +1,31 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf %}
+{% from "_macros.html" import csrf, crumbs %}
 {% block title %}{{ verb }} sprint · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (sprint.project.name, url_for('projects.detail', project_id=sprint.project.id)),
+                            ("Sprints", url_for('sprints.index', project_id=sprint.project.id)),
+                            (sprint.name, url_for('sprints.detail', sprint_id=sprint.id)), (verb ~ " sprint", None)]) }}{% endblock %}
 {% block content %}
-  <p class="muted"><a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">{{ sprint.name }}</a></p>
-  <h1>{{ verb }} "{{ sprint.name }}"?</h1>
-  <p>
-    The sprint moves from <span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span>
-    to <span class="state state-{{ target|lower }}">{{ target }}</span>
-    with {{ sprint.requirements|length }} requirement{{ '' if sprint.requirements|length == 1 else 's' }}.
-  </p>
-  <p class="muted">
-    {% if target == "Closed" %}A closed sprint is read-only and cannot be opened again.
-    {% else %}Only one sprint of a project can be active at a time. A started sprint cannot go back to Planned.{% endif %}
-  </p>
-  <form method="post" class="row">
-    {{ csrf() }}
-    <input type="hidden" name="to" value="{{ target }}">
-    <button type="submit">{{ verb }} sprint</button>
-    <a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">Cancel</a>
-  </form>
+  <section class="confirm" aria-labelledby="confirm-title">
+    <h1 id="confirm-title">{{ verb }} "{{ sprint.name }}"?</h1>
+    <p>
+      The sprint moves from <span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span>
+      to <span class="state state-{{ target|lower }}">{{ target }}</span>
+      with {{ sprint.requirements|length }} requirement{{ '' if sprint.requirements|length == 1 else 's' }}.
+    </p>
+    <ul class="consequences">
+      {% if target == "Closed" %}
+        <li>A closed sprint is read-only and cannot be opened again.</li>
+        <li>Its board and history stay available.</li>
+      {% else %}
+        <li>Only one sprint of a project can be active at a time.</li>
+        <li>A started sprint cannot go back to Planned.</li>
+      {% endif %}
+    </ul>
+    <form method="post" class="row">
+      {{ csrf() }}
+      <input type="hidden" name="to" value="{{ target }}">
+      <button type="submit">{{ verb }} sprint</button>
+      <a class="button secondary" href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">Cancel</a>
+    </form>
+  </section>
 {% endblock %}

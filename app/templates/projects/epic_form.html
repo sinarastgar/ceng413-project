@@ -1,7 +1,9 @@
 {% extends "base.html" %}
-{% from "_macros.html" import field_error, csrf %}
+{% from "_macros.html" import field_error, csrf, crumbs %}
+{% block title %}Edit epic · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (epic.project.name, url_for('projects.detail', project_id=epic.project_id)), ("Edit epic", None)]) }}{% endblock %}
 {% block content %}
-  <h1>Edit epic</h1>
+  <div class="page-head"><h1>Edit epic</h1></div>
   <form method="post" class="stack">
     {{ csrf() }}
     <label>Title
@@ -20,8 +22,8 @@
       <textarea name="description" rows="3">{{ form.get('description', epic.description) }}</textarea>
     </label>
     <div class="row">
-      <button type="submit">Save</button>
-      <a href="{{ url_for('projects.detail', project_id=epic.project_id) }}">Cancel</a>
+      <button type="submit">Save changes</button>
+      <a class="button secondary" href="{{ url_for('projects.detail', project_id=epic.project_id) }}">Cancel</a>
     </div>
   </form>
 {% endblock %}

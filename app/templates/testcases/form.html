@@ -1,9 +1,14 @@
 {% extends "base.html" %}
 {% from "_macros.html" import field_error, csrf %}
 {% block title %}{{ "Edit test case" if case else "New test case" }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{% with here="Edit" if case else "New test case", crumb_case=case %}{% include "testcases/_breadcrumb.html" %}{% endwith %}{% endblock %}
 {% block content %}
-  {% include "testcases/_breadcrumb.html" %}
-  <h1>{{ "Edit test case" if case else "New test case for " ~ requirement.code }}</h1>
+  <div class="page-head">
+    <div>
+      <h1>{{ "Edit test case" if case else "New test case for " ~ requirement.code }}</h1>
+      <p class="page-sub">{{ "Steps are edited on the test case page." if case else "Save the test case first, then add its steps." }}</p>
+    </div>
+  </div>
   <form method="post" class="stack">
     {{ csrf() }}
     {% if case %}
@@ -29,8 +34,8 @@
       {{ field_error(errors, 'preconditions') }}
     </label>
     <div class="row">
-      <button type="submit">Save</button>
-      <a href="{{ url_for('testcases.detail', case_id=case.id) if case else url_for('requirements.detail', requirement_id=requirement.id) }}">Cancel</a>
+      <button type="submit">{{ "Save changes" if case else "Create test case" }}</button>
+      <a class="button secondary" href="{{ url_for('testcases.detail', case_id=case.id) if case else url_for('requirements.detail', requirement_id=requirement.id) }}">Cancel</a>
     </div>
   </form>
 {% endblock %}

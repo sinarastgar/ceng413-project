@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% from "_macros.html" import field_error, csrf %}
 {% block title %}Copy test case · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{% with here="Copy", crumb_case=case %}{% include "testcases/_breadcrumb.html" %}{% endwith %}{% endblock %}
 {% block content %}
-  <p class="muted"><a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a></p>
-  <h1>Copy test case</h1>
-  <p class="muted">The copy gets its own {{ case.steps|length }} step{{ '' if case.steps|length == 1 else 's' }}; changing one test case later does not change the other. Run history is not copied.</p>
+  <div class="page-head">
+    <div>
+      <h1>Copy test case</h1>
+      <p class="page-sub">The copy gets its own {{ case.steps|length }} step{{ '' if case.steps|length == 1 else 's' }}; changing one test case later does not change the other. Run history is not copied.</p>
+    </div>
+  </div>
   <form method="post" class="stack">
     {{ csrf() }}
     <label>Title of the copy
@@ -22,8 +26,8 @@
       {{ field_error(errors, 'requirement_id') }}
     </label>
     <div class="row">
-      <button type="submit">Copy</button>
-      <a href="{{ url_for('testcases.detail', case_id=case.id) }}">Cancel</a>
+      <button type="submit">Copy test case</button>
+      <a class="button secondary" href="{{ url_for('testcases.detail', case_id=case.id) }}">Cancel</a>
     </div>
   </form>
 {% endblock %}

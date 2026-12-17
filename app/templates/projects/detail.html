@@ -1,74 +1,173 @@
 {% extends "base.html" %}
-{% from "_macros.html" import field_error, csrf, post_button %}
+{% from "_macros.html" import field_error, csrf, post_button, crumbs, requirement_bar, test_bar %}
 {% block title %}{{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (project.name, None)]) }}{% endblock %}
 {% block content %}
   <div class="page-head">
-    <h1>{{ project.name }} {% if project.archived %}<span class="badge">archived</span>{% endif %}</h1>
+    <div>
+      <h1>{{ project.name }} {% if project.archived %}<span class="badge">Archived</span>{% endif %}</h1>
+      {% if project.description %}<p class="page-sub">{{ project.description }}</p>{% endif %}
+    </div>
     <div class="row">
-      <a class="button" href="{{ url_for('requirements.index', project_id=project.id) }}">Requirements</a>
-      <a class="button" href="{{ url_for('sprints.index', project_id=project.id) }}">Sprints</a>
-      <a class="button" href="{{ url_for('board.project_board', project_id=project.id) }}">Board</a>
-      <a class="button secondary" href="{{ url_for('board.traceability', project_id=project.id) }}">Traceability</a>
-      <a class="button secondary" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit</a>
+      <a class="button secondary" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit project</a>
       {{ post_button(url_for('projects.toggle_archive', project_id=project.id),
-                     "Restore" if project.archived else "Archive", "secondary") }}
+                     "Restore project" if project.archived else "Archive project", "secondary") }}
     </div>
   </div>
-  <p class="muted">{{ project.description }}</p>
 
-  <h2>{{ "Archived epics" if show_archived else "Epics" }}</h2>
-  {% if show_archived %}
-    <p><a href="{{ url_for('projects.detail', project_id=project.id) }}">Show active epics</a></p>
-  {% else %}
-    <p><a href="{{ url_for('projects.detail', project_id=project.id, archived=1) }}">Show archived epics</a></p>
-  {% endif %}
-  {% if epics %}
-    <table>
-      <thead><tr><th>Epic</th><th>Priority</th><th>Requirements</th><th></th></tr></thead>
-      <tbody>
-        {% for epic in epics %}
-          <tr>
-            <td><strong>{{ epic.title }}</strong><br><span class="muted">{{ epic.description }}</span></td>
-            <td><span class="priority priority-{{ epic.priority|lower }}">{{ epic.priority }}</span></td>
-            <td><a href="{{ url_for('requirements.index', project_id=project.id, epic=epic.id) }}">{{ epic.requirements|length }}</a></td>
-            <td>
-              <div class="row actions">
-                {% if not epic.archived %}
-                  <a href="{{ url_for('requirements.create', project_id=project.id, epic=epic.id) }}">Add requirement</a>
-                {% endif %}
-                <a href="{{ url_for('projects.edit_epic', epic_id=epic.id) }}">Edit</a>
-                {{ post_button(url_for('projects.toggle_epic_archive', epic_id=epic.id),
-                               "Restore" if epic.archived else "Archive", "link") }}
-              </div>
-            </td>
-          </tr>
+  {% if overview %}
+    {% set r = overview.requirements %}
+    {% set t = overview.tests %}
+    <section class="overview" aria-label="Project status">
+      <div class="panel">
+        <h2 class="panel-title">Requirements <a href="{{ url_for('requirements.index', project_id=project.id) }}">View all</a></h2>
+        {% if r.total %}
+          <p class="figure">{{ r.verified }} <span>of {{ r.total }} verified</span></p>
+          {{ requirement_bar(r) }}
+          {% if overview.untested %}
+            <p class="panel-foot">{{ overview.untested }} {{ "has" if overview.untested == 1 else "have" }} no test case yet, so {{ "it waits" if overview.untested == 1 else "they wait" }} for tests.</p>
+          {% endif %}
+        {% else %}
+          <p class="muted">No requirements yet. Add an epic, then write its requirements.</p>
+        {% endif %}
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">Test cases <span>{{ overview.run_total }} run{{ "" if overview.run_total == 1 else "s" }} saved</span></h2>
+        {% if t.total %}
+          <p class="figure">{{ t.passed }} <span>of {{ t.total }} passing</span></p>
+          {{ test_bar(t) }}
+          <p class="panel-foot">Each test counts with its latest run.</p>
+        {% else %}
+          <p class="muted">No test cases yet. Open a requirement to write its first test.</p>
+        {% endif %}
+      </div>
+      <div class="panel">
+        {% set s = overview.active_sprint %}
+        <h2 class="panel-title">Active sprint {% if s %}<a href="{{ url_for('board.sprint_board', sprint_id=s.id) }}">Open board</a>{% endif %}</h2>
+        {% if s %}
+          {% set p = overview.active_progress %}
+          <p class="figure">{{ p.percent_verified }}% <span>verified</span></p>
+          {{ requirement_bar(p, "Active sprint") }}
+          <p class="panel-foot"><a href="{{ url_for('sprints.detail', sprint_id=s.id) }}">{{ s.name }}</a>{% if s.end_date %}, ends {{ s.end_date|day }}{% endif %}. {{ overview.active_timing }}.</p>
+        {% else %}
+          <p class="muted">No sprint is active right now. Start one from <a href="{{ url_for('sprints.index', project_id=project.id) }}">Sprints</a> to follow its progress here.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Verification map</h2>
+      <ul class="vmap-key" aria-label="Key">
+        <li class="tile tile-verified">{{ icon("check") }}Verified</li>
+        <li class="tile tile-failed">{{ icon("cross") }}Failed</li>
+        <li class="tile tile-waiting">{{ icon("clock") }}Waiting for tests</li>
+      </ul>
+    </div>
+    <p class="muted">Every requirement of the active epics, with its status right now. Select a requirement to open it.</p>
+    {% if overview.map %}
+      <div class="vmap">
+        {% for epic, reqs in overview.map %}
+          {% set verified = reqs|selectattr("status", "equalto", "verified")|list|length %}
+          <div class="vmap-row">
+            <p class="vmap-epic">{{ epic.title }} <span class="priority priority-{{ epic.priority|lower }}">{{ epic.priority }}</span>
+              <small>{% if reqs %}{{ verified }} of {{ reqs|length }} verified{% else %}No requirements yet{% endif %}</small></p>
+            {% if reqs %}
+              <ul class="tiles">
+                {% for req in reqs %}
+                  <li><a class="tile tile-{{ req.status }}" href="{{ url_for('requirements.detail', requirement_id=req.id) }}"
+                         title="{{ req.code }}: {{ req.title }} ({{ status_label(req.status) }})">{{ icon({"verified": "check", "failed": "cross"}.get(req.status, "clock")) }}{{ req.code }}<span class="sr-only">: {{ req.title }}, {{ status_label(req.status) }}</span></a></li>
+                {% endfor %}
+              </ul>
+            {% elif not project.archived %}
+              <p class="muted"><a href="{{ url_for('requirements.create', project_id=project.id, epic=epic.id) }}">Add the first requirement</a></p>
+            {% endif %}
+          </div>
         {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <p class="empty">No epics here.</p>
+      </div>
+    {% else %}
+      <p class="empty">No epics yet, so there is nothing to verify. Add the first epic below.</p>
+    {% endif %}
+
+    <h2>Recent test runs</h2>
+    {% if overview.recent_runs %}
+      <table>
+        <thead><tr><th>Test case</th><th>Requirement</th><th>Result</th><th class="hide-narrow">Run by</th><th class="hide-narrow">When</th></tr></thead>
+        <tbody>
+          {% for run in overview.recent_runs %}
+            <tr>
+              <td><a href="{{ url_for('runs.detail', run_id=run.id) }}">{{ run.test_case.title }}</a></td>
+              <td><a class="code" href="{{ url_for('requirements.detail', requirement_id=run.test_case.requirement.id) }}">{{ run.test_case.requirement.code }}</a></td>
+              <td>{{ status_badge(run.status) }}</td>
+              <td class="hide-narrow">{{ run.run_by or "—" }}</td>
+              <td class="hide-narrow nowrap">{{ run.created_at|when }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty">No test runs yet. A run shows up here as soon as QA saves it.</p>
+    {% endif %}
   {% endif %}
 
-  {% if not show_archived %}
-    <h3>New epic</h3>
-    <form method="post" action="{{ url_for('projects.create_epic', project_id=project.id) }}" class="stack">
-      {{ csrf() }}
-      <label>Title
-        <input name="title" maxlength="200" required value="{{ form.get('title', '') }}">
-        {{ field_error(errors, 'title') }}
-      </label>
-      <label>Priority
-        <select name="priority">
-          {% for p in priorities %}
-            <option {% if form.get('priority', 'Medium') == p %}selected{% endif %}>{{ p }}</option>
-          {% endfor %}
-        </select>
-        {{ field_error(errors, 'priority') }}
-      </label>
-      <label>Description
-        <textarea name="description" rows="2">{{ form.get('description', '') }}</textarea>
-      </label>
-      <div class="row"><button type="submit">Add epic</button></div>
-    </form>
-  {% endif %}
+  <div class="section-head">
+    <h2>{{ "Archived epics" if show_archived else "Epics" }}</h2>
+    {% if show_archived %}
+      <a href="{{ url_for('projects.detail', project_id=project.id) }}">Show active epics</a>
+    {% else %}
+      <a href="{{ url_for('projects.detail', project_id=project.id, archived=1) }}">Show archived epics</a>
+    {% endif %}
+  </div>
+  <div class="{{ 'split' if not show_archived }}">
+    <div>
+      {% if epics %}
+        <table>
+          <thead><tr><th>Epic</th><th>Priority</th><th class="num">Requirements</th><th></th></tr></thead>
+          <tbody>
+            {% for epic in epics %}
+              <tr>
+                <td><strong>{{ epic.title }}</strong>{% if epic.description %}<br><span class="muted">{{ epic.description }}</span>{% endif %}</td>
+                <td><span class="priority priority-{{ epic.priority|lower }}">{{ epic.priority }}</span></td>
+                <td class="num"><a href="{{ url_for('requirements.index', project_id=project.id, epic=epic.id) }}">{{ epic.requirements|length }}</a></td>
+                <td>
+                  <div class="row actions">
+                    {% if not epic.archived %}
+                      <a href="{{ url_for('requirements.create', project_id=project.id, epic=epic.id) }}">Add requirement</a>
+                    {% endif %}
+                    <a href="{{ url_for('projects.edit_epic', epic_id=epic.id) }}">Edit</a>
+                    {{ post_button(url_for('projects.toggle_epic_archive', epic_id=epic.id),
+                                   "Restore" if epic.archived else "Archive", "link") }}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty">{{ "No archived epics." if show_archived else "No epics yet. An epic groups related requirements, such as “Sign-up and login”." }}</p>
+      {% endif %}
+    </div>
+
+    {% if not show_archived %}
+      <form method="post" action="{{ url_for('projects.create_epic', project_id=project.id) }}" class="stack panel" aria-labelledby="new-epic">
+        <h3 id="new-epic" class="panel-title">New epic</h3>
+        {{ csrf() }}
+        <label>Title
+          <input name="title" maxlength="200" required value="{{ form.get('title', '') }}">
+          {{ field_error(errors, 'title') }}
+        </label>
+        <label>Priority
+          <select name="priority">
+            {% for p in priorities %}
+              <option {% if form.get('priority', 'Medium') == p %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+          {{ field_error(errors, 'priority') }}
+        </label>
+        <label>Description
+          <textarea name="description" rows="2">{{ form.get('description', '') }}</textarea>
+        </label>
+        <div class="row"><button type="submit">Add epic</button></div>
+      </form>
+    {% endif %}
+  </div>
 {% endblock %}

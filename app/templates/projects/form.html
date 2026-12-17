@@ -1,7 +1,15 @@
 {% extends "base.html" %}
-{% from "_macros.html" import field_error, csrf %}
+{% from "_macros.html" import field_error, csrf, crumbs %}
+{% block title %}{{ "Edit project" if project else "New project" }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index'))]
+                           + ([(project.name, url_for('projects.detail', project_id=project.id)), ("Edit", None)] if project else [("New project", None)])) }}{% endblock %}
 {% block content %}
-  <h1>{{ "Edit project" if project else "New project" }}</h1>
+  <div class="page-head">
+    <div>
+      <h1>{{ "Edit project" if project else "New project" }}</h1>
+      {% if not project %}<p class="page-sub">After this, add epics and requirements on the project overview.</p>{% endif %}
+    </div>
+  </div>
   <form method="post" class="stack">
     {{ csrf() }}
     <label>Name
@@ -13,8 +21,8 @@
       {{ field_error(errors, 'description') }}
     </label>
     <div class="row">
-      <button type="submit">Save</button>
-      <a href="{{ url_for('projects.detail', project_id=project.id) if project else url_for('projects.index') }}">Cancel</a>
+      <button type="submit">{{ "Save changes" if project else "Create project" }}</button>
+      <a class="button secondary" href="{{ url_for('projects.detail', project_id=project.id) if project else url_for('projects.index') }}">Cancel</a>
     </div>
   </form>
 {% endblock %}

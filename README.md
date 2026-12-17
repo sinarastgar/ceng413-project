@@ -66,8 +66,8 @@ All settings come from environment variables. No secrets are in the code or the 
 
 | Path | Purpose |
 | --- | --- |
-| `/` | Projects (FR-01, FR-02) |
-| `/projects/<id>` | A project and its epics (FR-03, FR-04) |
+| `/` | Projects with their verified share and active sprint (FR-01, FR-02) |
+| `/projects/<id>` | Project overview: requirement and test numbers, active sprint, verification map, recent runs, and its epics (FR-03, FR-04) |
 | `/projects/<id>/requirements` | Requirements list with filters `epic`, `priority`, `status`, `sprint` (FR-07) |
 | `/projects/<id>/requirements/new` | New requirement under an epic (FR-05) |
 | `/requirements/<id>` | Requirement, acceptance criteria and linked tests (FR-08) |
@@ -100,6 +100,30 @@ All settings come from environment variables. No secrets are in the code or the 
 | D · Sprints | FR-14 – FR-17 | Sprint names are unique inside a project and the end date cannot be before the start date; a sprint holds only requirements of its own project (an archived epic's requirements cannot be added; one wrong id rejects the whole request); states only move forward, Planned → Active → Closed; a sprint starts only with at least one requirement and when no other sprint of the project is active; a closed sprint is read-only; adding or removing requirements never touches test cases or run history; no database schema change |
 | E · Execution and live status | FR-18 – FR-24 | See below |
 | Demo data | — | DentEase sample project and demo scenario: see [Demo data](#demo-data-dentease) and [DEMO.md](DEMO.md) |
+| Interface | — | Sidebar, breadcrumbs, project overview and verification map: see [Interface](#interface) |
+
+## Interface
+
+The pages share one layout: a sidebar with the project's sections (Overview,
+Requirements, Sprints, Board, Traceability) and a breadcrumb trail on top. Below
+1024 px the sidebar turns into a header with a scrolling row of sections.
+
+- **Overview** (`/projects/<id>`): how many requirements are verified, failed or
+  waiting, how many test cases pass, the active sprint and its days left, and the
+  **verification map**: one row per epic, one tile per requirement, coloured and
+  labelled by its status. Every number is counted from the database when the page
+  is read (`app/views/stats.py`); nothing is stored or estimated. The overview covers
+  active epics, like the requirement list's default filter.
+- **Board**: the split bar shows verified / failed / waiting; each card shows its
+  tests as small squares and the last run. A card that changes column in a live
+  update is outlined for a moment (off when the system asks for reduced motion).
+- **Status** is never shown by colour alone: every badge and tile has an icon and a
+  word. Text colours reach at least 4.5:1 contrast.
+- **No outside files**: system fonts, icons as SVG files of the app, bars drawn as SVG.
+  The Content Security Policy (`default-src 'self'`) needs no exception: no inline
+  styles or scripts, no CDN.
+- Pages that change data for good (delete a step, start or close a sprint) ask first
+  on a confirmation page that says what will happen.
 
 ## How a result becomes a status (Block E)
 

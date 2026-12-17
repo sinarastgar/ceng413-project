@@ -1,15 +1,13 @@
 {% extends "base.html" %}
-{% from "_macros.html" import csrf, post_button %}
+{% from "_macros.html" import csrf, post_button, crumbs %}
 {% block title %}{{ sprint.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (project.name, url_for('projects.detail', project_id=project.id)),
+                            ("Sprints", url_for('sprints.index', project_id=project.id)), (sprint.name, None)]) }}{% endblock %}
 {% block content %}
-  <p class="muted">
-    <a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a> ·
-    <a href="{{ url_for('sprints.index', project_id=project.id) }}">Sprints</a>
-  </p>
   <div class="page-head">
     <h1>{{ sprint.name }} <span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span></h1>
     <div class="row">
-      <a class="button" href="{{ url_for('board.sprint_board', sprint_id=sprint.id) }}">Board</a>
+      <a class="button secondary" href="{{ url_for('board.sprint_board', sprint_id=sprint.id) }}">{{ icon("board") }}Board</a>
       {% if sprint.state != "Closed" %}
         <a class="button secondary" href="{{ url_for('sprints.edit', sprint_id=sprint.id) }}">Edit</a>
       {% endif %}
@@ -20,30 +18,32 @@
   </div>
 
   <dl class="facts">
-    <dt>Dates</dt><dd>{% include "sprints/_dates.html" %}</dd>
+    <dt>Dates</dt><dd>{% include "sprints/_dates.html" %} <span class="muted">({{ sprint_timing(sprint) }})</span></dd>
     <dt>Progress</dt><dd>{% with progress=sprint.progress %}{% include "board/_progress.html" %}{% endwith %}</dd>
     <dt>Lifecycle</dt>
     <dd>
-      {% for state in ("Planned", "Active", "Closed") %}
-        <span class="{{ 'step-now' if state == sprint.state else 'muted' }}">{{ state }}</span>{% if not loop.last %} → {% endif %}
-      {% endfor %}
+      <ol class="lifecycle">
+        {% for state in ("Planned", "Active", "Closed") %}
+          <li{% if state == sprint.state %} class="step-now" aria-current="step"{% endif %}>{{ state }}</li>
+        {% endfor %}
+      </ol>
     </dd>
   </dl>
   {% if state_blocked %}
-    <p class="muted" role="note">To {{ transitions[(sprint.state, next_state)]|lower }} this sprint: {{ state_blocked }}</p>
+    <p class="note" role="note">To {{ transitions[(sprint.state, next_state)]|lower }} this sprint: {{ state_blocked }}</p>
   {% endif %}
   {% if sprint.state == "Closed" %}
-    <p class="muted">This sprint is closed and read-only. Open requirements can go into a new sprint.</p>
+    <p class="note" role="note">This sprint is closed and read-only. Open requirements can go into a new sprint.</p>
   {% endif %}
 
-  <h2>Requirements ({{ sprint.requirements|length }})</h2>
+  <h2>Requirements <span class="count">{{ sprint.requirements|length }}</span></h2>
   {% if sprint.requirements %}
     <table>
-      <thead><tr><th>Code</th><th>Requirement</th><th class="hide-narrow">Epic</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Code</th><th>Requirement</th><th class="hide-narrow">Epic</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>
         {% for req in sprint.requirements %}
           <tr>
-            <td class="nowrap"><a href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a></td>
+            <td><a class="code" href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a></td>
             <td>{{ req.title }}</td>
             <td class="hide-narrow">{{ req.epic.title }}{% if req.epic.archived %} <span class="badge">archived</span>{% endif %}</td>
             <td>{{ status_badge(req.status) }}</td>
@@ -57,7 +57,7 @@
       </tbody>
     </table>
   {% else %}
-    <p class="empty">No requirements in this sprint yet.</p>
+    <p class="empty">No requirements in this sprint yet.{% if sprint.state != "Closed" %} Pick them from the list below.{% endif %}</p>
   {% endif %}
 
   {% if sprint.state != "Closed" %}
@@ -77,7 +77,7 @@
             </label>
           {% endfor %}
         </fieldset>
-        <div class="row"><button type="submit">Add to sprint</button></div>
+        <div class="row"><button type="submit">Add selected to sprint</button></div>
       </form>
     {% else %}
       <p class="empty">Every requirement of this project is already in the sprint, or there are no requirements yet.</p>

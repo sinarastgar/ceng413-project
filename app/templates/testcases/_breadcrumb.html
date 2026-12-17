@@ -1,6 +1,11 @@
-<p class="muted">
-  <a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a> ·
-  <a href="{{ url_for('requirements.index', project_id=project.id) }}">Requirements</a> ·
-  <a href="{{ url_for('requirements.detail', requirement_id=requirement.id) }}">{{ requirement.code }}</a>
-  {% if case %} · <a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a>{% endif %}
-</p>
+{#- Breadcrumb for test case and run pages. Set `here` (current page) and, to link the
+    test case itself, `crumb_case`. Works from a case alone (step and copy pages). -#}
+{% from "_macros.html" import crumbs %}
+{%- set _req = requirement or crumb_case.requirement -%}
+{%- set _project = _req.epic.project -%}
+{%- set items = [("Projects", url_for('projects.index')),
+                 (_project.name, url_for('projects.detail', project_id=_project.id)),
+                 ("Requirements", url_for('requirements.index', project_id=_project.id)),
+                 (_req.code, url_for('requirements.detail', requirement_id=_req.id))] -%}
+{%- if crumb_case %}{% set items = items + [(crumb_case.title, url_for('testcases.detail', case_id=crumb_case.id))] %}{% endif -%}
+{{ crumbs(items + [(here, None)]) }}

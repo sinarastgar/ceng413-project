@@ -1,4 +1,4 @@
-// QualityTrack: two small helpers. Loaded as a file because the Content Security
+// QualityTrack: small page helpers. Loaded as a file because the Content Security
 // Policy allows no inline scripts.
 (function () {
   "use strict";
@@ -24,6 +24,16 @@
 
   function show(text) { if (label) label.textContent = text; }
 
+  // Which column each requirement card is in, so a card that moved can be marked.
+  function columnsByCard() {
+    var where = {};
+    live.querySelectorAll("[data-req]").forEach(function (card) {
+      var column = card.closest("[data-status]");
+      where[card.getAttribute("data-req")] = column ? column.getAttribute("data-status") : "";
+    });
+    return where;
+  }
+
   function refresh() {
     if (document.hidden) return;
     fetch(url, { credentials: "same-origin", cache: "no-store" })
@@ -32,10 +42,17 @@
         return response.text();
       })
       .then(function (html) {
+        var before = columnsByCard();
         live.innerHTML = html; // server-rendered and escaped by Jinja
-        show("Live: updated " + new Date().toLocaleTimeString());
+        var after = columnsByCard();
+        Object.keys(after).forEach(function (id) {
+          if (before[id] && before[id] !== after[id]) {
+            live.querySelector('[data-req="' + id + '"]').classList.add("moved");
+          }
+        });
+        show("Live, updated " + new Date().toLocaleTimeString());
       })
-      .catch(function () { show("Live: could not update, trying again…"); });
+      .catch(function () { show("Live, could not update; trying again"); });
   }
 
   setInterval(refresh, seconds * 1000);

@@ -8,12 +8,20 @@ from markupsafe import Markup
 from ..status import LABELS
 
 
+def icon(name: str) -> Markup:
+    """A symbol from the SVG sprite in base.html (decorative: the text says the same)."""
+    return Markup(
+        '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-{0}"></use></svg>'
+    ).format(name)
+
+
 def register_views(app: Flask) -> None:
     from .board import bp as board_bp
     from .projects import bp as projects_bp
     from .requirements import bp as requirements_bp
     from .runs import bp as runs_bp
     from .sprints import bp as sprints_bp
+    from .stats import segments, sprint_timing
     from .testcases import bp as testcases_bp
 
     app.register_blueprint(projects_bp)
@@ -31,6 +39,10 @@ def register_views(app: Flask) -> None:
             css, LABELS.get(value, value)
         )
 
+    app.add_template_global(icon)
+    app.add_template_global(segments)
+    app.add_template_global(sprint_timing)
+
     @app.template_global()
     def status_label(value: str | None) -> str:
         return LABELS.get(value, value)
@@ -43,6 +55,11 @@ def register_views(app: Flask) -> None:
         if moment.tzinfo is None:
             moment = moment.replace(tzinfo=UTC)
         return moment.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
+
+    @app.template_filter("day")
+    def day(value) -> str:
+        """A date as "14 Dec 2026"."""
+        return f"{value.day} {value:%b %Y}" if value else "—"
 
     @app.errorhandler(400)
     @app.errorhandler(404)

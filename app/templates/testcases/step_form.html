@@ -1,9 +1,14 @@
 {% extends "base.html" %}
 {% from "_macros.html" import field_error, csrf %}
 {% block title %}Edit step {{ step.position }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{% with here="Edit step " ~ step.position, crumb_case=case %}{% include "testcases/_breadcrumb.html" %}{% endwith %}{% endblock %}
 {% block content %}
-  <p class="muted"><a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a></p>
-  <h1>Edit step {{ step.position }}</h1>
+  <div class="page-head">
+    <div>
+      <h1>Edit step {{ step.position }}</h1>
+      <p class="page-sub">Earlier runs keep the step as it was when they were run.</p>
+    </div>
+  </div>
   <form method="post" class="stack">
     {{ csrf() }}
     <label>Action
@@ -15,8 +20,8 @@
       {{ field_error(errors, 'expected') }}
     </label>
     <div class="row">
-      <button type="submit">Save</button>
-      <a href="{{ url_for('testcases.detail', case_id=case.id) }}#steps">Cancel</a>
+      <button type="submit">Save step</button>
+      <a class="button secondary" href="{{ url_for('testcases.detail', case_id=case.id) }}#steps">Cancel</a>
     </div>
   </form>
 {% endblock %}

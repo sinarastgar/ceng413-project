@@ -1,8 +1,11 @@
 {% extends "base.html" %}
+{% from "_macros.html" import crumbs %}
 {% block title %}Board · {{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (project.name, url_for('projects.detail', project_id=project.id)), ("Board", None)]) }}{% endblock %}
 {% block content %}
-  <p class="muted"><a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a></p>
-  <h1>Board</h1>
-  <p class="empty">This project has no sprints yet. The board shows the requirements of a sprint.</p>
-  {% if not project.archived %}<p><a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">New sprint</a></p>{% endif %}
+  <div class="page-head"><h1>Board</h1></div>
+  <div class="empty">
+    <p>This project has no sprints yet. The board shows the requirements of a sprint in three columns: waiting for tests, failed and verified.</p>
+    {% if not project.archived %}<a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">New sprint</a>{% endif %}
+  </div>
 {% endblock %}

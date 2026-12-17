@@ -288,6 +288,17 @@ def test_fr21_requirement_page_shows_new_status_right_after_a_run(client):
 # --- FR-22 / FR-23 sprint progress and live board ---------------------------------------
 
 
+def progress_key(html):
+    """The colour key under the first progress bar, as plain words.
+
+    Phase 7 shows the counts as a key under a split bar ("2 verified", "1 failed", ...)
+    instead of one "2 verified · 1 failed · ..." sentence.
+    """
+    start = html.index('<ul class="legend">')
+    key = html[start : html.index("</ul>", start)]
+    return " ".join(re.sub(r"<[^>]+>", " ", key).split())
+
+
 def board_html(client, sprint, fragment=False):
     return client.get(f"/sprints/{sprint.id}/board" + ("?fragment=1" if fragment else "")).get_data(
         as_text=True
@@ -340,10 +351,11 @@ def test_fr22_progress_counts_on_board_sprint_page_and_list(client):
     run(client, cases[0], ["pass"])
     run(client, cases[1], ["pass"])
     run(client, cases[2], ["fail"])
-    expected = "2 verified · 1 failed · 1 waiting · 4 total"
-    assert expected in board_html(client, sprint)
-    assert expected in client.get(f"/sprints/{sprint.id}").get_data(as_text=True)
-    assert 'value="50"' in client.get(f"/projects/{project.id}/sprints").get_data(as_text=True)
+    expected = "2 verified 1 failed 1 waiting 4 total"
+    assert progress_key(board_html(client, sprint)) == expected
+    assert progress_key(client.get(f"/sprints/{sprint.id}").get_data(as_text=True)) == expected
+    assert "50%" in board_html(client, sprint)
+    assert ">50%<" in client.get(f"/projects/{project.id}/sprints").get_data(as_text=True)
 
 
 def test_fr23_project_board_opens_the_active_sprint(client):
@@ -528,7 +540,7 @@ def test_demo_flow_through_the_pages(client):
     assert column_of(board_html(client, sprint, fragment=True), "FR-01") == "failed"
     run(client, case, ["pass", "pass", "pass"])
     assert column_of(board_html(client, sprint, fragment=True), "FR-01") == "verified"
-    assert "1 verified · 0 failed · 0 waiting · 1 total" in board_html(client, sprint)
+    assert progress_key(board_html(client, sprint)) == "1 verified 0 failed 0 waiting 1 total"
     assert len(runs_of(case)) == 2
 
 

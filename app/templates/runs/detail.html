@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Run #{{ number }} · {{ case.title }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{% with here="Run #" ~ number, crumb_case=case %}{% include "testcases/_breadcrumb.html" %}{% endwith %}{% endblock %}
 {% block content %}
-  {% include "testcases/_breadcrumb.html" %}
   <div class="page-head">
     <h1>Run #{{ number }} {{ status_badge(run.status) }}</h1>
     {% if not requirement.epic.archived and case.steps %}
-      <a class="button" href="{{ url_for('runs.new', case_id=case.id) }}">Run again</a>
+      <a class="button" href="{{ url_for('runs.new', case_id=case.id) }}">{{ icon("play") }}Run again</a>
     {% endif %}
   </div>
 
   <dl class="facts">
     <dt>Test case</dt><dd><a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a></dd>
     <dt>Requirement</dt>
-    <dd><a href="{{ url_for('requirements.detail', requirement_id=requirement.id) }}">{{ requirement.code }}</a> · {{ requirement.title }}
-      · now {{ status_badge(requirement.status) }}</dd>
+    <dd><a class="code" href="{{ url_for('requirements.detail', requirement_id=requirement.id) }}">{{ requirement.code }}</a> {{ requirement.title }},
+      now {{ status_badge(requirement.status) }}</dd>
     <dt>Run by</dt><dd>{{ run.run_by or "—" }}</dd>
     <dt>When</dt><dd>{{ run.created_at|when }}</dd>
-    <dt>Steps</dt><dd>{{ counts.pass }} passed · {{ counts.fail }} failed · {{ counts.not_run }} not run</dd>
+    <dt>Steps</dt><dd>{{ counts.pass }} passed, {{ counts.fail }} failed, {{ counts.not_run }} not run</dd>
     <dt>Counts for status</dt>
     <dd>{% if is_latest %}Yes, this is the latest run, so it decides the test's status.{% else %}No, a newer run decides the test's status.{% endif %}</dd>
   </dl>

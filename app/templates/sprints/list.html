@@ -1,30 +1,43 @@
 {% extends "base.html" %}
+{% from "_macros.html" import crumbs, segbar %}
 {% block title %}Sprints · {{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (project.name, url_for('projects.detail', project_id=project.id)), ("Sprints", None)]) }}{% endblock %}
 {% block content %}
-  <p class="muted"><a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a></p>
   <div class="page-head">
-    <h1>Sprints</h1>
+    <div>
+      <h1>Sprints</h1>
+      <p class="page-sub">A sprint moves from Planned to Active to Closed. Only one sprint can be active at a time.</p>
+    </div>
     {% if not project.archived %}
       <a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">New sprint</a>
     {% endif %}
   </div>
   {% if sprints %}
     <table>
-      <thead><tr><th>Sprint</th><th>State</th><th class="hide-narrow">Dates</th><th class="hide-narrow">Requirements</th><th>Verified</th></tr></thead>
+      <thead><tr><th>Sprint</th><th>State</th><th class="hide-narrow">Dates</th><th class="num hide-narrow">Requirements</th><th>Verified</th></tr></thead>
       <tbody>
         {% for sprint in sprints %}
+          {% set p = sprint.progress %}
           <tr>
-            <td><a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">{{ sprint.name }}</a></td>
+            <td><a href="{{ url_for('sprints.detail', sprint_id=sprint.id) }}">{{ sprint.name }}</a>
+              <span class="cell-sub">{{ sprint_timing(sprint) }}</span></td>
             <td><span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span></td>
-            <td class="hide-narrow">{% include "sprints/_dates.html" %}</td>
-            <td class="hide-narrow"><a href="{{ url_for('requirements.index', project_id=project.id, sprint=sprint.id) }}">{{ sprint.requirements|length }}</a></td>
-            {% set p = sprint.progress %}
-            <td><a href="{{ url_for('board.sprint_board', sprint_id=sprint.id) }}"><progress class="hide-narrow" max="100" value="{{ p.percent_verified }}" aria-label="Verified">{{ p.percent_verified }}%</progress> {{ p.percent_verified }}%</a>{% if p.failed %} <span class="status status-failed">{{ p.failed }} failed</span>{% endif %}</td>
+            <td class="hide-narrow nowrap">{% include "sprints/_dates.html" %}</td>
+            <td class="num hide-narrow"><a href="{{ url_for('requirements.index', project_id=project.id, sprint=sprint.id) }}">{{ sprint.requirements|length }}</a></td>
+            <td class="progress-cell">
+              <a href="{{ url_for('board.sprint_board', sprint_id=sprint.id) }}">{{ p.percent_verified }}%</a>
+              {{ segbar(segments([("verified", p.verified), ("failed", p.failed), ("waiting", p.waiting)]),
+                        p.verified ~ " of " ~ p.total ~ " verified, " ~ p.failed ~ " failed") }}
+              {% if p.failed %}<span class="status status-failed">{{ p.failed }} failed</span>{% endif %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   {% else %}
-    <p class="empty">No sprints yet.{% if not project.archived %} Create one, then add requirements to it.{% endif %}</p>
+    <div class="empty">
+      <p>No sprints yet.{% if not project.archived %} A sprint is a time box: add the requirements to deliver in it, then follow them on its board.{% endif %}</p>
+      {% if not project.archived %}<a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">Plan the first sprint</a>{% endif %}
+    </div>
   {% endif %}
 {% endblock %}

@@ -1,12 +1,14 @@
 {% extends "base.html" %}
+{% from "_macros.html" import crumbs %}
 {% block title %}Requirements · {{ project.name }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (project.name, url_for('projects.detail', project_id=project.id)), ("Requirements", None)]) }}{% endblock %}
 {% block content %}
   <div class="page-head">
-    <h1>Requirements <span class="muted">· {{ project.name }}</span></h1>
-    <div class="row">
-      <a class="button secondary" href="{{ url_for('projects.detail', project_id=project.id) }}">Project</a>
-      <a class="button" href="{{ url_for('requirements.create', project_id=project.id) }}">New requirement</a>
+    <div>
+      <h1>Requirements</h1>
+      <p class="page-sub">Each status comes from the latest run of the requirement's linked tests.</p>
     </div>
+    <a class="button" href="{{ url_for('requirements.create', project_id=project.id) }}">New requirement</a>
   </div>
 
   {# FR-07: a GET form, so a filtered list has its own URL and needs no CSRF token #}
@@ -47,7 +49,7 @@
       </select>
     </label>
     <div class="row">
-      <button type="submit">Filter</button>
+      <button type="submit" class="secondary">Apply filters</button>
       {% if wanted.active %}<a href="{{ url_for('requirements.index', project_id=project.id) }}">Clear</a>{% endif %}
     </div>
   </form>
@@ -55,24 +57,32 @@
   {% if requirements %}
     <table>
       <thead>
-        <tr><th>Code</th><th>Requirement</th><th>Epic</th><th>Priority</th><th>Status</th><th>Sprints</th><th>Tests</th></tr>
+        <tr><th>Code</th><th>Requirement</th><th class="hide-narrow">Epic</th><th class="hide-narrow">Priority</th><th>Status</th><th class="hide-narrow">Sprints</th><th class="num hide-narrow">Tests</th></tr>
       </thead>
       <tbody>
         {% for req in requirements %}
           <tr>
-            <td class="nowrap"><a href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a></td>
+            <td><a class="code" href="{{ url_for('requirements.detail', requirement_id=req.id) }}">{{ req.code }}</a></td>
             <td>{{ req.title }}</td>
-            <td>{{ req.epic.title }}{% if req.epic.archived %} <span class="badge">archived</span>{% endif %}</td>
-            <td><span class="priority priority-{{ req.epic.priority|lower }}">{{ req.epic.priority }}</span></td>
+            <td class="hide-narrow">{{ req.epic.title }}{% if req.epic.archived %} <span class="badge">archived</span>{% endif %}</td>
+            <td class="hide-narrow"><span class="priority priority-{{ req.epic.priority|lower }}">{{ req.epic.priority }}</span></td>
             <td>{{ status_badge(req.status) }}</td>
-            <td>{{ req.sprints|map(attribute='name')|join(', ') or '—' }}</td>
-            <td>{{ req.test_cases|length }}</td>
+            <td class="hide-narrow">{{ req.sprints|map(attribute='name')|join(', ') or '—' }}</td>
+            <td class="num hide-narrow">{{ req.test_cases|length }}</td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
     <p class="muted">{{ requirements|length }} requirement{{ '' if requirements|length == 1 else 's' }}</p>
+  {% elif wanted.active %}
+    <div class="empty">
+      <p>No requirement matches these filters.</p>
+      <a class="button secondary" href="{{ url_for('requirements.index', project_id=project.id) }}">Clear filters</a>
+    </div>
   {% else %}
-    <p class="empty">{{ "No requirement matches these filters." if wanted.active else "No requirements yet." }}</p>
+    <div class="empty">
+      <p>No requirements yet. A requirement says what the product must do, with acceptance criteria a tester can check.</p>
+      <a class="button" href="{{ url_for('requirements.create', project_id=project.id) }}">Write the first requirement</a>
+    </div>
   {% endif %}
 {% endblock %}

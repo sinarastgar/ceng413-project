@@ -1,15 +1,19 @@
 {% extends "base.html" %}
 {% from "_macros.html" import field_error, csrf %}
 {% block title %}Run {{ case.title }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{% with here="Run", crumb_case=case %}{% include "testcases/_breadcrumb.html" %}{% endwith %}{% endblock %}
 {% block content %}
-  {% include "testcases/_breadcrumb.html" %}
-  <h1>Run test: {{ case.title }}</h1>
+  <div class="page-head">
+    <div>
+      <h1>Run test: {{ case.title }}</h1>
+      <p class="page-sub">Set Pass or Fail for each step you ran. Leave a step on "Not run" if you did not get to it.
+        One failed step fails the test; the test passes only when every step passes.</p>
+    </div>
+  </div>
   {% if case.preconditions %}
-    <p class="muted"><strong>Preconditions:</strong></p>
+    <h2 class="label-heading">Preconditions</h2>
     <div class="criteria">{{ case.preconditions }}</div>
   {% endif %}
-  <p class="muted">Set Pass or Fail for each step you ran. Leave a step on "Not run" if you did not get to it.
-    One failed step fails the test; the test passes only when every step passes.</p>
   {% if errors.get('steps') %}<p class="error" role="alert">{{ errors['steps'] }}</p>{% endif %}
 
   <form method="post" class="stack run-form" data-once>
@@ -25,14 +29,16 @@
       {% set chosen = form.get('result_' ~ step.id, '') %}
       <fieldset class="run-step">
         <legend>Step {{ step.position }}</legend>
-        <p class="pre"><strong>Action:</strong> {{ step.action }}</p>
-        <p class="pre"><strong>Expected:</strong> {{ step.expected }}</p>
+        <dl class="facts step-facts">
+          <dt>Action</dt><dd class="pre">{{ step.action }}</dd>
+          <dt>Expected</dt><dd class="pre">{{ step.expected }}</dd>
+        </dl>
         <div class="choices" role="radiogroup" aria-label="Result of step {{ step.position }}">
           <label class="choice pass"><input type="radio" name="result_{{ step.id }}" value="pass" {% if chosen == 'pass' %}checked{% endif %}> Pass</label>
           <label class="choice fail"><input type="radio" name="result_{{ step.id }}" value="fail" {% if chosen == 'fail' %}checked{% endif %}> Fail</label>
           <label class="choice"><input type="radio" name="result_{{ step.id }}" value="" {% if chosen == '' %}checked{% endif %}> Not run</label>
         </div>
-        <label>Note / evidence <span class="muted hint">(optional: what you saw, a log line, a link)</span>
+        <label>Note or evidence <span class="muted hint">(optional: what you saw, a log line, a link)</span>
           <textarea name="note_{{ step.id }}" rows="2" maxlength="2000">{{ form.get('note_' ~ step.id, '') }}</textarea>
           {{ field_error(errors, 'note_' ~ step.id) }}
         </label>
@@ -41,7 +47,7 @@
 
     <div class="row">
       <button type="submit">Save run</button>
-      <a href="{{ url_for('testcases.detail', case_id=case.id) }}">Cancel</a>
+      <a class="button secondary" href="{{ url_for('testcases.detail', case_id=case.id) }}">Cancel</a>
     </div>
   </form>
 {% endblock %}

@@ -1,13 +1,16 @@
 {% extends "base.html" %}
-{% from "_macros.html" import field_error, csrf %}
+{% from "_macros.html" import field_error, csrf, crumbs %}
 {% block title %}{{ "Edit sprint" if sprint else "New sprint" }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), (project.name, url_for('projects.detail', project_id=project.id)),
+                            ("Sprints", url_for('sprints.index', project_id=project.id))]
+                           + ([(sprint.name, url_for('sprints.detail', sprint_id=sprint.id)), ("Edit", None)] if sprint else [("New sprint", None)])) }}{% endblock %}
 {% block content %}
-  <p class="muted">
-    <a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a> ·
-    <a href="{{ url_for('sprints.index', project_id=project.id) }}">Sprints</a>
-  </p>
-  <h1>{{ "Edit sprint" if sprint else "New sprint" }}</h1>
-  {% if not sprint %}<p class="muted">A new sprint starts as <strong>Planned</strong>.</p>{% endif %}
+  <div class="page-head">
+    <div>
+      <h1>{{ "Edit sprint" if sprint else "New sprint" }}</h1>
+      {% if not sprint %}<p class="page-sub">A new sprint starts as <strong>Planned</strong>. Dates are optional.</p>{% endif %}
+    </div>
+  </div>
   <form method="post" class="stack">
     {{ csrf() }}
     <label>Name
@@ -25,8 +28,8 @@
       </label>
     </div>
     <div class="row">
-      <button type="submit">Save</button>
-      <a href="{{ url_for('sprints.detail', sprint_id=sprint.id) if sprint else url_for('sprints.index', project_id=project.id) }}">Cancel</a>
+      <button type="submit">{{ "Save changes" if sprint else "Create sprint" }}</button>
+      <a class="button secondary" href="{{ url_for('sprints.detail', sprint_id=sprint.id) if sprint else url_for('sprints.index', project_id=project.id) }}">Cancel</a>
     </div>
   </form>
 {% endblock %}

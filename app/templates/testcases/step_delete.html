@@ -1,20 +1,23 @@
 {% extends "base.html" %}
 {% from "_macros.html" import csrf %}
 {% block title %}Delete step {{ step.position }} · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{% with here="Delete step " ~ step.position, crumb_case=case %}{% include "testcases/_breadcrumb.html" %}{% endwith %}{% endblock %}
 {% block content %}
-  <p class="muted"><a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a></p>
-  <h1>Delete step {{ step.position }}?</h1>
-  <dl class="facts">
-    <dt>Action</dt><dd class="pre">{{ step.action }}</dd>
-    <dt>Expected result</dt><dd class="pre">{{ step.expected }}</dd>
-  </dl>
-  <p class="muted">
-    {% if step.position < case.steps|length %}The steps after it move up by one. {% endif %}
-    Results of earlier runs are kept.
-  </p>
-  <form method="post" class="row">
-    {{ csrf() }}
-    <button type="submit" class="danger">Delete step</button>
-    <a href="{{ url_for('testcases.detail', case_id=case.id) }}#steps">Cancel</a>
-  </form>
+  <section class="confirm confirm-danger" aria-labelledby="confirm-title">
+    <h1 id="confirm-title">Delete step {{ step.position }}?</h1>
+    <dl class="facts">
+      <dt>Action</dt><dd class="pre">{{ step.action }}</dd>
+      <dt>Expected result</dt><dd class="pre">{{ step.expected }}</dd>
+    </dl>
+    <ul class="consequences">
+      {% if step.position < case.steps|length %}<li>The steps after it move up by one.</li>{% endif %}
+      <li>Results of earlier runs are kept.</li>
+      <li>The step cannot be brought back.</li>
+    </ul>
+    <form method="post" class="row">
+      {{ csrf() }}
+      <button type="submit" class="danger">Delete step</button>
+      <a class="button secondary" href="{{ url_for('testcases.detail', case_id=case.id) }}#steps">Cancel</a>
+    </form>
+  </section>
 {% endblock %}
