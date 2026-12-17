@@ -71,6 +71,11 @@ All settings come from environment variables. No secrets are in the code or the 
 | `/projects/<id>/requirements/new` | New requirement under an epic (FR-05) |
 | `/requirements/<id>` | Requirement, acceptance criteria and linked tests (FR-08) |
 | `/requirements/<id>/edit` | Edit a requirement and its acceptance criteria (FR-06) |
+| `/requirements/<id>/tests/new` | New test case linked to the requirement (FR-09) |
+| `/tests/<id>` | Test case with its ordered steps; add a step here (FR-10) |
+| `/tests/<id>/edit` | Edit a test case, or link it to another requirement of the same project (FR-12) |
+| `/tests/<id>/copy` | Copy a test case with its steps (FR-13) |
+| `/steps/<id>/move`, `/steps/<id>/edit`, `/steps/<id>/delete` | Move a step up or down, edit it, delete it after a confirmation page (FR-11) |
 | `/healthz` | Liveness: always 200 while the process runs |
 | `/readyz` | Readiness: 200 when the database answers, 503 when it does not (never shows its URL) |
 
@@ -80,6 +85,7 @@ All settings come from environment variables. No secrets are in the code or the 
 | --- | --- | --- |
 | A · Projects and epics | FR-01 – FR-04 | Archive hides a project or epic; it can be restored |
 | B · Requirements | FR-05 – FR-08 | Code is unique per project (stored in upper case, `FR-05` suggested); acceptance criteria are required; no new requirements in an archived epic; the list hides archived epics unless that epic is picked; status (`waiting` / `failed` / `verified`) is computed from the latest run of each linked test, never stored; a wrong filter value returns 400 |
+| C · Test cases | FR-09 – FR-13 | A test case links only to a requirement of the same project whose epic is not archived; steps need an action and an expected result and are always numbered 1..n (every change renumbers them); a copy gets new, independent steps and no run history; earlier run results keep their own copy of each step, so editing or deleting steps never changes history |
 
 ## Engineering rules followed
 

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Delete step {{ step.position }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted"><a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a></p>
+  <h1>Delete step {{ step.position }}?</h1>
+  <dl class="facts">
+    <dt>Action</dt><dd class="pre">{{ step.action }}</dd>
+    <dt>Expected result</dt><dd class="pre">{{ step.expected }}</dd>
+  </dl>
+  <p class="muted">
+    {% if step.position < case.steps|length %}The steps after it move up by one. {% endif %}
+    Results of earlier runs are kept.
+  </p>
+  <form method="post" class="row">
+    {{ csrf() }}
+    <button type="submit" class="danger">Delete step</button>
+    <a href="{{ url_for('testcases.detail', case_id=case.id) }}#steps">Cancel</a>
+  </form>
+{% endblock %}

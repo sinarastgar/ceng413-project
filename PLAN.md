@@ -132,7 +132,7 @@ Today is Saturday 5 December. There are 17 days until the presentation.
 - [x] Database tables + connection from `DATABASE_URL`
 - [x] Project and epic screens (FR-01 – 04)
 - [x] Requirement screens, filter, linked tests (FR-05 – 08)
-- [ ] Test case + steps screens, copy (FR-09 – 13)
+- [x] Test case + steps screens, copy (FR-09 – 13)
 - [x] `ci.yml`: ruff + pytest + bandit, green
 - [x] Deploy to VibeHub at the end of the week (first release 16 Dec, `20261216.2`)
 

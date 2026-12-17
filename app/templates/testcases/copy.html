@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, csrf %}
+{% block title %}Copy test case · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted"><a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a></p>
+  <h1>Copy test case</h1>
+  <p class="muted">The copy gets its own {{ case.steps|length }} step{{ '' if case.steps|length == 1 else 's' }}; changing one test case later does not change the other. Run history is not copied.</p>
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <label>Title of the copy
+      <input name="title" maxlength="200" required value="{{ form.get('title', '') }}">
+      {{ field_error(errors, 'title') }}
+    </label>
+    <label>Link the copy to
+      <select name="requirement_id" required>
+        {% for req in requirements %}
+          <option value="{{ req.id }}" {% if form.get('requirement_id', '')|string == req.id|string %}selected{% endif %}>
+            {{ req.code }} · {{ req.title }}
+          </option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'requirement_id') }}
+    </label>
+    <div class="row">
+      <button type="submit">Copy</button>
+      <a href="{{ url_for('testcases.detail', case_id=case.id) }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

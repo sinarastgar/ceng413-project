@@ -1,0 +1,6 @@
+<p class="muted">
+  <a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a> ·
+  <a href="{{ url_for('requirements.index', project_id=project.id) }}">Requirements</a> ·
+  <a href="{{ url_for('requirements.detail', requirement_id=requirement.id) }}">{{ requirement.code }}</a>
+  {% if case %} · <a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a>{% endif %}
+</p>

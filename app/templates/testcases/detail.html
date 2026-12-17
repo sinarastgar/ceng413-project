@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, csrf, post_button %}
+{% block title %}{{ case.title }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  {% with case=None %}{% include "testcases/_breadcrumb.html" %}{% endwith %}
+  <div class="page-head">
+    <h1>{{ case.title }}</h1>
+    <div class="row">
+      <a class="button secondary" href="{{ url_for('testcases.edit', case_id=case.id) }}">Edit</a>
+      <a class="button secondary" href="{{ url_for('testcases.copy', case_id=case.id) }}">Copy</a>
+    </div>
+  </div>
+
+  <dl class="facts">
+    <dt>Requirement</dt>
+    <dd><a href="{{ url_for('requirements.detail', requirement_id=requirement.id) }}">{{ requirement.code }}</a> · {{ requirement.title }}</dd>
+    <dt>Status</dt><dd><span class="status status-{{ case.status }}">{{ case.status }}</span></dd>
+    <dt>Runs</dt><dd>{{ case.runs|length }}</dd>
+  </dl>
+
+  <h2>Preconditions</h2>
+  {% if case.preconditions %}<div class="criteria">{{ case.preconditions }}</div>{% else %}<p class="empty">None.</p>{% endif %}
+
+  <h2 id="steps">Steps</h2>
+  {% if steps %}
+    <table class="steps">
+      <thead><tr><th>#</th><th>Action</th><th>Expected result</th><th></th></tr></thead>
+      <tbody>
+        {% for step in steps %}
+          <tr>
+            <td>{{ step.position }}</td>
+            <td class="pre">{{ step.action }}</td>
+            <td class="pre">{{ step.expected }}</td>
+            <td class="row step-actions">
+              {% if not loop.first %}
+                <form method="post" action="{{ url_for('testcases.move_step', step_id=step.id) }}" class="inline">
+                  {{ csrf() }}<input type="hidden" name="direction" value="up">
+                  <button type="submit" class="link" aria-label="Move step {{ step.position }} up">↑ Up</button>
+                </form>
+              {% endif %}
+              {% if not loop.last %}
+                <form method="post" action="{{ url_for('testcases.move_step', step_id=step.id) }}" class="inline">
+                  {{ csrf() }}<input type="hidden" name="direction" value="down">
+                  <button type="submit" class="link" aria-label="Move step {{ step.position }} down">↓ Down</button>
+                </form>
+              {% endif %}
+              <a href="{{ url_for('testcases.edit_step', step_id=step.id) }}">Edit</a>
+              <a href="{{ url_for('testcases.delete_step', step_id=step.id) }}">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">No steps yet. A test case needs at least one step before it can be run.</p>
+  {% endif %}
+
+  <h3>Add step {{ steps|length + 1 }}</h3>
+  <form method="post" action="{{ url_for('testcases.add_step', case_id=case.id) }}" class="stack">
+    {{ csrf() }}
+    <label>Action
+      <textarea name="action" rows="2" required maxlength="2000">{{ step_form.get('action', '') }}</textarea>
+      {{ field_error(step_errors, 'action') }}
+    </label>
+    <label>Expected result
+      <textarea name="expected" rows="2" required maxlength="2000">{{ step_form.get('expected', '') }}</textarea>
+      {{ field_error(step_errors, 'expected') }}
+    </label>
+    <div class="row"><button type="submit">Add step</button></div>
+  </form>
+{% endblock %}

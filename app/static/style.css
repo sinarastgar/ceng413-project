@@ -82,3 +82,9 @@ form.filters label { display: grid; gap: 4px; font-weight: 600; font-size: 0.875
 .facts dd { margin: 0; }
 .criteria { white-space: pre-line; background: var(--card); border: 1px solid var(--line);
   border-radius: 8px; padding: 12px; }
+
+/* Test cases and steps (FR-09 – FR-13) */
+.pre { white-space: pre-line; }
+table.steps td:first-child { width: 3ch; font-weight: 700; color: var(--muted); }
+.step-actions { gap: 10px; white-space: nowrap; }
+button.danger { background: var(--fail); border-color: var(--fail); }

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, csrf %}
+{% block title %}{{ "Edit test case" if case else "New test case" }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  {% include "testcases/_breadcrumb.html" %}
+  <h1>{{ "Edit test case" if case else "New test case for " ~ requirement.code }}</h1>
+  <form method="post" class="stack">
+    {{ csrf() }}
+    {% if case %}
+      <label>Linked requirement
+        <select name="requirement_id" required>
+          {% for req in requirements %}
+            <option value="{{ req.id }}" {% if form.get('requirement_id', '')|string == req.id|string %}selected{% endif %}>
+              {{ req.code }} · {{ req.title }}{% if req.epic.archived %} (archived epic){% endif %}
+            </option>
+          {% endfor %}
+        </select>
+        {{ field_error(errors, 'requirement_id') }}
+      </label>
+    {% else %}
+      <p class="muted">Linked to <strong>{{ requirement.code }} · {{ requirement.title }}</strong></p>
+    {% endif %}
+    <label>Title
+      <input name="title" maxlength="200" required value="{{ form.get('title', '') }}">
+      {{ field_error(errors, 'title') }}
+    </label>
+    <label>Preconditions
+      <textarea name="preconditions" rows="3" placeholder="What must be true before step 1">{{ form.get('preconditions', '') }}</textarea>
+      {{ field_error(errors, 'preconditions') }}
+    </label>
+    <div class="row">
+      <button type="submit">Save</button>
+      <a href="{{ url_for('testcases.detail', case_id=case.id) if case else url_for('requirements.detail', requirement_id=requirement.id) }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

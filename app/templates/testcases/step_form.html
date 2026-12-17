@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, csrf %}
+{% block title %}Edit step {{ step.position }} · {{ config.APP_NAME }}{% endblock %}
+{% block content %}
+  <p class="muted"><a href="{{ url_for('testcases.detail', case_id=case.id) }}">{{ case.title }}</a></p>
+  <h1>Edit step {{ step.position }}</h1>
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <label>Action
+      <textarea name="action" rows="3" required maxlength="2000">{{ form.get('action', '') }}</textarea>
+      {{ field_error(errors, 'action') }}
+    </label>
+    <label>Expected result
+      <textarea name="expected" rows="3" required maxlength="2000">{{ form.get('expected', '') }}</textarea>
+      {{ field_error(errors, 'expected') }}
+    </label>
+    <div class="row">
+      <button type="submit">Save</button>
+      <a href="{{ url_for('testcases.detail', case_id=case.id) }}#steps">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
