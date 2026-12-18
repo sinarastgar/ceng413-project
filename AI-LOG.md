@@ -30,6 +30,7 @@ the same pipeline checks.
 | 2026-12-18 | Claude Code (Claude in Chrome) | Set `SEED_DEMO` back to `0` on the live service (configuration release `20261218.1.1`, same image) | I approved the change. Chrome had again filled a saved password into the empty `SECRET_KEY` field; it was cleared without being read, and VibeHub listed `SEED_DEMO` as the only change. After the restart: pod 1/1 ready, 0 restarts, `/healthz` and `/readyz` 200, the seed no longer runs | — |
 | 2026-12-18 | ChatGPT | Independent audit of the source archive (commit 33214b4) | It reported 6 findings. I had each one reproduced before any change: 2 real bugs, 1 outdated document, 1 open question, 2 that are not bugs today (see the audit section below) | — |
 | 2026-12-18 | Claude Code | Reproduced the audit findings and fixed 1, 2 and 5 (row locks, `last_run` in the run form, documents) | Parallel requests on a local PostgreSQL 16.6, before and after; 14 new tests (10 run everywhere, 4 need PostgreSQL): 7 fail on the old code, the other 7 guard behaviour that must stay; all gates green. No migration, live system not touched | Its first version of the sprint edit fix locked the row but kept the old state in memory, so an edit could still change a sprint closed meanwhile. The new test caught it (`populate_existing=True`). It also first called finding 3 a bug, then saw that the same results are possible without parallel requests. The secret scan stopped an example database URL with a password in a test comment; the password was removed, not allowlisted |
+| 2026-12-18 | Claude Code (VibeHub MCP) | Built and deployed the audit fixes as release `20261218.2` (commit 2fa290d) | Read the build logs first: 0 findings in secret scan, SAST and SCA, build gate passed, 117 NOFIX findings (115 before; the system and Python layers came from the cache, so the packages are the same and only the vulnerability database is newer). I approved the release notes before the deploy. After it: pod 1/1 ready, 0 restarts, `/healthz` and `/readyz` 200, `SEED_DEMO` still `0`, public web access still off. The fixes themselves were tested on a local PostgreSQL, not on the live data | — |
 
 ## 2026-12-16 — VibeHub build 1: image-scan failure
 
@@ -158,7 +159,9 @@ eight different changes at once and PostgreSQL reported no deadlock.
 
 **4. NOFIX 115 instead of 109 (open).** The scan log names 50 findings and hides 65. The
 full report is stored in VibeHub, but the VibeHub tools cannot read it. The 6 new ones are
-not identified yet. None has a published fix and the build gate passed.
+not identified yet. None has a published fix and the build gate passed. The next build, `20261218.2`,
+lists 117 with the same system packages, so those 2 come from a newer vulnerability
+database; the same may be true for the 6, but that is not proven.
 
 **5. Old numbers in the documents (confirmed, fixed).** DEMO.md said 270 tests; checkboxes in
 PLAN.md were ticked only where the repo or the live service shows the work is done.

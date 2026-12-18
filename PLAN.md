@@ -265,15 +265,15 @@ before anything was changed. Root causes and before/after results: [AI-LOG.md](A
 - [x] Fixes 1, 2 and 5, with regression tests. No migration, no new dependency, no visible
   UI change.
 - [x] Fixes committed and pushed on 18 Dec 2026, with the student's approval.
-- [ ] Build and deploy the fixes (needs the student's approval).
-- [ ] Finding 4: name the 6 new NOFIX findings.
+- [x] Built and deployed on 18 Dec 2026 as release `20261218.2` (commit 2fa290d).
+- [ ] Finding 4: name the 6 new NOFIX findings (and the 2 more in the scan of `20261218.2`, 117 in all).
 - [ ] After the presentation, finding 6: load only the latest run of each test case.
   Measured locally with 36 tests: 19–51 ms per page with 3 runs per test, 0.7–1.5 s and
   231 MiB for one process with 400.
 
 ### Before handing in
 
-- [ ] Fixes live, CI green, pod healthy
+- [x] Fixes live, CI green, pod healthy (18 Dec 2026)
 - [ ] The instructor can open the repo (it is private)
 - [ ] Screenshot of the green pipeline, slides, two rehearsals (section 5)
 - [ ] I can explain every line (section 4)
