@@ -28,6 +28,8 @@ the same pipeline checks.
 | 2026-12-17 | Claude Code | Phase 8: technical debt (TD-1 gunicorn control socket off, TD-2 base image digest, N+1 queries, container review) | 307 tests (8 new in `tests/test_queries.py`), all gates green; image built and run locally read-only with dropped capabilities: no start-up error, health 200, clean SIGTERM exit; query counts checked on SQLite and PostgreSQL 16.6; a reverted fix made the new test fail (65 → 129 queries), so the test catches N+1 | The earlier NOFIX plan ("a rebuild picks the fix up") was wrong: the build server reuses the cached `apt-get upgrade` layer. Fixed with a dated refresh line. It also first wrote that Debian had no fix for all 109 after comparing only 4 packages; before the commit it compared every package the log names and corrected the text |
 | 2026-12-18 | Claude Code (VibeHub MCP) | Built and deployed Phase 8 as release `20261218.1` (commit 52602d9) | Read the build logs first: base image fetched by the pinned digest, the upgrade layer was built fresh (8 packages updated, not taken from the cache), 0 findings in secret scan, SAST and SCA, build gate passed, 115 NOFIX findings (109 before). I approved the release notes before the deploy. After it: pod 1/1 ready, 0 restarts, `/healthz` and `/readyz` 200, no `/home/appuser` error, DentEase "already exists; nothing changed". Public web access stays off | — |
 | 2026-12-18 | Claude Code (Claude in Chrome) | Set `SEED_DEMO` back to `0` on the live service (configuration release `20261218.1.1`, same image) | I approved the change. Chrome had again filled a saved password into the empty `SECRET_KEY` field; it was cleared without being read, and VibeHub listed `SEED_DEMO` as the only change. After the restart: pod 1/1 ready, 0 restarts, `/healthz` and `/readyz` 200, the seed no longer runs | — |
+| 2026-12-18 | ChatGPT | Independent audit of the source archive (commit 33214b4) | It reported 6 findings. I had each one reproduced before any change: 2 real bugs, 1 outdated document, 1 open question, 2 that are not bugs today (see the audit section below) | — |
+| 2026-12-18 | Claude Code | Reproduced the audit findings and fixed 1, 2 and 5 (row locks, `last_run` in the run form, documents) | Parallel requests on a local PostgreSQL 16.6, before and after; 14 new tests (10 run everywhere, 4 need PostgreSQL): 7 fail on the old code, the other 7 guard behaviour that must stay; all gates green. No migration, live system not touched | Its first version of the sprint edit fix locked the row but kept the old state in memory, so an edit could still change a sprint closed meanwhile. The new test caught it (`populate_existing=True`). It also first called finding 3 a bug, then saw that the same results are possible without parallel requests. The secret scan stopped an example database URL with a password in a test comment; the password was removed, not allowlisted |
 
 ## 2026-12-16 — VibeHub build 1: image-scan failure
 
@@ -128,3 +130,48 @@ are. VibeHub lists no fixable vulnerability at its
 alert level in the running build. The Dockerfile now has a dated line that changes the
 layer on purpose.
 
+## 2026-12-18 — Independent audit by ChatGPT
+
+ChatGPT read the source archive of commit 33214b4. It reported that the core architecture
+and the five feature blocks are there, that its own checks of the status rules passed, and
+six findings. Each was reproduced before anything was changed.
+
+**1. Two copies of one run form (confirmed bug, fixed).** The one-time key is kept in the
+session cookie. Two copies sent at the same moment both carry the cookie from before the
+first was saved, so both passed the check; the row lock only put them one after the other.
+Fix: the form also sends the id of the latest run it knew. With the test case locked, a run
+by the same tester with exactly the same results and notes, saved after the form was opened,
+counts as the same run. Opening the form again and repeating the test still saves a new run.
+Known limit: if one tester opens the form in two tabs and enters the same results in both,
+the second is seen as a copy.
+
+**2. Duplicate requirement codes and sprint names (confirmed bug, fixed).** The app checked
+that a code or name was free and then saved it, with no lock in between and no unique
+constraint in the database. Fix: creating and editing lock the project row first. A unique
+constraint would be a second safety net, but needs a migration of the live database, so it
+was not added before the presentation.
+
+**3. Sprint locking (theoretical).** Starting a sprint while its last requirement is removed
+can leave an active sprint without requirements, but removing it just after the start does the
+same and is allowed. Lock order was reviewed: project, then sprint, everywhere; a test sends
+eight different changes at once and PostgreSQL reported no deadlock.
+
+**4. NOFIX 115 instead of 109 (open).** The scan log names 50 findings and hides 65. The
+full report is stored in VibeHub, but the VibeHub tools cannot read it. The 6 new ones are
+not identified yet. None has a published fix and the build gate passed.
+
+**5. Old numbers in the documents (confirmed, fixed).** DEMO.md said 270 tests; checkboxes in
+PLAN.md were ticked only where the repo or the live service shows the work is done.
+
+**6. Full run history (limitation, later).** Numbers are in PLAN.md section 11.
+
+| Two requests at the same moment, 30 rounds each | Before | After |
+| --- | --- | --- |
+| Same run form: rounds that saved 2 runs | 30 | 0 |
+| Requirement code, create + create: duplicates | 30 | 0 |
+| Requirement code, edit + edit | 30 | 0 |
+| Requirement code, create + edit | 30 | 0 |
+| Sprint name, create + create | 30 | 0 |
+| Sprint name, edit + edit | 30 | 0 |
+| Sprint name, create + edit | 30 | 0 |
+| Automated tests | 307 passed | 317 passed, and 4 more with PostgreSQL |

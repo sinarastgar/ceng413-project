@@ -51,7 +51,9 @@ in it are made up.
    `tests/test_status.py`. FR-15 *Notification preferences* has no tests, so it stays
    *Waiting for tests*: a requirement without tests is never verified.
 2. The GitHub Actions run and the VibeHub build: secret scan, SAST, dependency scan, image
-   scan, all green. 270 automated tests, including the demo seed (`tests/test_demo.py`).
+   scan, all green. 317 automated tests run in the pipeline, including the demo seed
+   (`tests/test_demo.py`); 4 more send parallel requests to a local PostgreSQL
+   (`tests/test_concurrency.py`).
 3. Safety: editing steps never changes earlier runs; a run is refused (409) if its steps changed
    while it was being filled in; CSRF protection on every form.
 

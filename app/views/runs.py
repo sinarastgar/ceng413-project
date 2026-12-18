@@ -11,8 +11,13 @@ Concurrency rules:
   wrong step.
 - Saving a run and changing steps both lock the test case row (SELECT ... FOR
   UPDATE in PostgreSQL), so the fingerprint check and the insert happen as one step.
-- Each form has a one-time key kept in the session, so sending the same form twice
-  (back button, double click) saves one run, not two.
+- Each form has a one-time key kept in the session, so sending the same form again
+  later (back button) saves one run, not two.
+- Two copies of one form sent at the same moment both carry the session from before
+  the first was saved, so the key cannot stop them. The form therefore also says which
+  run was the latest when it was opened: if the same tester has saved exactly the same
+  results since then, the second copy is not saved. Opening the form again and running
+  the test again always saves a new run.
 """
 
 import hashlib
@@ -76,6 +81,23 @@ def run_rows(case: TestCase) -> list[dict]:
     ]
 
 
+def already_saved(case: TestCase, last_run: str, run_by: str, results: list[StepResult]) -> bool:
+    """True when this tester saved exactly these results after the form was opened.
+
+    `last_run` is the id of the latest run the form knew ("0": none). Call this with the
+    test case locked, so a copy of the form sent at the same moment is already visible."""
+
+    def content(rows: list[StepResult]) -> list[tuple]:
+        return [(r.position, r.action, r.expected, r.result, r.note) for r in rows]
+
+    ids = [str(run.id) for run in case.runs]  # newest first
+    if last_run in ids:
+        newer = case.runs[: ids.index(last_run)]
+    else:
+        newer = case.runs if last_run == "0" else []
+    return any(run.run_by == run_by and content(run.results) == content(results) for run in newer)
+
+
 def _check_runnable(case: TestCase) -> None:
     if case.requirement.epic.archived:
         abort(400, description="This test's epic is archived; restore it to run the test.")
@@ -93,6 +115,7 @@ def _form_page(case: TestCase, errors: FormErrors, form, status: int = 200):
         project=case.requirement.epic.project,
         fingerprint=steps_fingerprint(steps),
         run_key=secrets.token_urlsafe(16),
+        last_run=case.latest_run.id if case.latest_run else 0,
         errors=errors,
         form=form,
         run_by=form.get("run_by", session.get("run_by", "")),
@@ -152,6 +175,11 @@ def save(case_id: int):
     if errors:
         db.session.rollback()
         return _form_page(case, errors, request.form, 400)
+
+    if already_saved(case, request.form.get("last_run", ""), run_by, results):
+        db.session.rollback()
+        flash("This run was already saved.")
+        return redirect(url_for("testcases.detail", case_id=case_id) + "#history")
 
     run = TestRun(test_case=case, run_by=run_by, results=results)
     db.session.add(run)

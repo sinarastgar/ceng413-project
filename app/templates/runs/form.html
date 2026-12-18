@@ -20,6 +20,7 @@
     {{ csrf() }}
     <input type="hidden" name="fingerprint" value="{{ fingerprint }}">
     <input type="hidden" name="run_key" value="{{ run_key }}">
+    <input type="hidden" name="last_run" value="{{ last_run }}">
     <label>Run by
       <input name="run_by" maxlength="80" required value="{{ run_by }}" placeholder="Your name" autocomplete="name">
       {{ field_error(errors, 'run_by') }}

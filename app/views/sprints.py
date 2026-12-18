@@ -12,10 +12,11 @@ States move forward only, one step at a time:
 - A closed sprint is read-only: it keeps the requirements it ended with.
 - Adding or removing requirements never touches test cases or run history.
 
-Concurrency: changes to a sprint's requirements lock the sprint row, and a state
-change locks the project row (SELECT ... FOR UPDATE in PostgreSQL). So two people
-cannot start two sprints of one project at the same moment, and the same
-requirement cannot be linked twice by two requests at once.
+Concurrency (SELECT ... FOR UPDATE in PostgreSQL): creating, editing and starting or
+closing a sprint lock the project row, so two requests at the same moment cannot use
+one name twice or start two sprints. Changes to a sprint's requirements lock the
+sprint row, so the same requirement cannot be linked twice. A request that needs both
+locks takes the project first.
 """
 
 from datetime import date
@@ -26,7 +27,7 @@ from sqlalchemy import func, select
 from ..db import db
 from ..models import Project, Requirement, Sprint
 from .forms import FormErrors, text_field
-from .requirements import project_requirements
+from .requirements import lock_project, project_requirements
 from .stats import load_sprints
 
 bp = Blueprint("sprints", __name__)
@@ -103,8 +104,9 @@ def addable_requirements(sprint: Sprint) -> list[Requirement]:
 
 
 def lock_sprint(sprint_id: int) -> Sprint:
-    """Load a sprint and lock its row until the transaction ends (no-op in SQLite)."""
-    sprint = db.session.get(Sprint, sprint_id, with_for_update=True)
+    """Load a sprint and lock its row until the transaction ends (no-op in SQLite).
+    A sprint loaded before the wait is read again, so its state is the current one."""
+    sprint = db.session.get(Sprint, sprint_id, with_for_update=True, populate_existing=True)
     if sprint is None:
         abort(404)
     return sprint
@@ -162,6 +164,7 @@ def create(project_id: int):
         abort(400, description="This project is archived; restore it to plan a sprint.")
     errors = FormErrors()
     if request.method == "POST":
+        lock_project(project.id)
         fields = _read_sprint(project, None, errors)
         if not errors:
             sprint = Sprint(project=project, state=PLANNED, **fields)
@@ -180,6 +183,9 @@ def detail(sprint_id: int):
 @bp.route("/sprints/<int:sprint_id>/edit", methods=["GET", "POST"])
 def edit(sprint_id: int):
     sprint = db.get_or_404(Sprint, sprint_id)
+    if request.method == "POST":
+        lock_project(sprint.project_id)
+        sprint = lock_sprint(sprint_id)  # read again: it may have been closed meanwhile
     _require_open(sprint)
     errors = FormErrors()
     form = request.form
@@ -249,7 +255,7 @@ def change_state(sprint_id: int):
     sprint = db.get_or_404(Sprint, sprint_id)
     if request.method == "POST":
         # Wait for any other state change in this project, then read the sprint again.
-        db.session.get(Project, sprint.project_id, with_for_update=True)
+        lock_project(sprint.project_id)
         db.session.refresh(sprint)
     target = (request.form if request.method == "POST" else request.args).get("to", "")
     if target not in (PLANNED, ACTIVE, CLOSED):

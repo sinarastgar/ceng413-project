@@ -53,6 +53,10 @@ Run every check, in the same order as the CI pipeline:
 
 The same gates run on every push in `.github/workflows/ci.yml`.
 
+Four tests send real parallel requests and need PostgreSQL. They are skipped unless
+`TEST_POSTGRES_URL` names a local database whose name ends in `_test` (they drop its
+tables); the commands are at the top of `tests/test_concurrency.py`.
+
 ## Configuration
 
 All settings come from environment variables. No secrets are in the code or the image.
@@ -148,7 +152,7 @@ Sprint progress = the share of its requirements that are verified, plus the coun
 - **Never stored.** Statuses are computed from the latest run of each test every time a page is read, so they can never go stale. Only the raw step results (`pass`, `fail` or empty) are stored.
 - **Live board.** The board page fetches its columns again every 5 seconds (`app/static/app.js`, a file because the Content Security Policy blocks inline scripts) and pauses while the tab is hidden. Without JavaScript a reload shows the same.
 - **Runs are history.** A run is saved once and never edited or deleted. Each step result keeps a copy of the step's text, so editing, moving or deleting steps later does not change earlier runs; their page says when the steps have changed since.
-- **Concurrency.** The run form carries a fingerprint of the steps it showed: if a step was changed before the run is saved, the run is refused (409) and the form shows the current steps. Saving a run and changing steps lock the test case row (`SELECT … FOR UPDATE`), sprint changes lock the sprint row and state changes lock the project row, so parallel requests are handled one after another. A one-time key per form, kept in the session, and a submit button that disables itself stop the same run from being saved twice.
+- **Concurrency.** The run form carries a fingerprint of the steps it showed: if a step was changed before the run is saved, the run is refused (409) and the form shows the current steps. Saving a run and changing steps lock the test case row (`SELECT … FOR UPDATE`), adding or removing a sprint's requirements locks the sprint row, and creating or editing a requirement or sprint and starting or closing a sprint lock the project row, so parallel requests are handled one after another and a requirement code or sprint name cannot be used twice. A request that needs two locks takes the project first, so requests do not deadlock. The same run is not saved twice: the submit button disables itself, each form has a one-time key kept in the session, and the form says which run was the latest when it was opened, so a copy sent at the same moment is recognised (same tester, same results). Opening the form again and repeating the test always saves a new run.
 
 Known limits (decisions, not bugs):
 

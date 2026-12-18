@@ -49,6 +49,7 @@ def form_fields(client, case):
     return {
         "fingerprint": re.search(r'name="fingerprint" value="([^"]+)"', html).group(1),
         "run_key": re.search(r'name="run_key" value="([^"]+)"', html).group(1),
+        "last_run": re.search(r'name="last_run" value="(\d+)"', html).group(1),
     }
 
 
@@ -474,6 +475,46 @@ def test_same_form_sent_twice_saves_one_run(client):
     again = client.post(f"/tests/{case.id}/run", data=data, follow_redirects=True)
     assert b"This run was already saved." in again.data
     assert len(runs_of(case)) == 1
+
+
+def send(app, case, fields, run_by="x", result="pass"):
+    """Send a run form from a browser whose session does not know the form's key yet:
+    what the server sees when two copies of one form arrive at the same moment."""
+    data = {**fields, "run_by": run_by, f"result_{ordered(case)[0].id}": result}
+    return app.test_client().post(f"/tests/{case.id}/run", data=data, follow_redirects=True)
+
+
+def test_two_copies_of_one_form_at_once_save_one_run(app, client):
+    case = make_case(make_requirement(), steps=("Open",))
+    for saved in (1, 2):  # the first run of a test, and a later one
+        fields = form_fields(client, case)
+        assert b"Run saved" in send(app, case, fields).data
+        assert b"This run was already saved." in send(app, case, fields).data
+        assert len(runs_of(case)) == saved
+
+
+def test_running_a_test_again_with_the_same_results_saves_a_new_run(client):
+    case = make_case(make_requirement(), steps=("Open",))
+    for _ in range(3):
+        assert run(client, case, ["pass"]).status_code == 302
+    assert len(runs_of(case)) == 3
+
+
+def test_different_tester_or_result_since_the_form_was_opened_is_saved(app, client):
+    case = make_case(make_requirement(), steps=("Open",))
+    fields = form_fields(client, case)  # everyone opened the form at the same time
+    send(app, case, fields, run_by="Ayse")
+    send(app, case, fields, run_by="Mehmet")
+    send(app, case, fields, run_by="Ayse", result="fail")
+    assert len(runs_of(case)) == 3
+
+
+@pytest.mark.parametrize("last_run", ["", "abc", "\u00b2", "999999"])
+def test_unknown_last_run_never_blocks_a_run(app, client, last_run):
+    case = make_case(make_requirement(), steps=("Open",))
+    send(app, case, form_fields(client, case))
+    fields = {**form_fields(client, case), "last_run": last_run}
+    assert b"Run saved" in send(app, case, fields).data
 
 
 def test_fingerprint_changes_with_every_kind_of_step_change(app):

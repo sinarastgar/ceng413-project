@@ -105,14 +105,14 @@ def requirement_status(test_statuses):  # latest run of each linked test
 
 ## 4. Engineering checklist (graded rules)
 
-- [ ] Stateless app; all data in the VibeHub database
-- [ ] Dockerfile: pinned base image, non-root `USER`, `EXPOSE`, `HEALTHCHECK`
-- [ ] All keys and settings from environment variables; `.env*` in `.gitignore` and `.dockerignore`
-- [ ] Secret scan in the pipeline (detect-secrets)
-- [ ] `/healthz` (and `/readyz`) return 200; resource limits set on VibeHub
-- [ ] Unit tests + pipeline: lint → test → bandit → pip-audit → detect-secrets
-- [ ] README: how to run it locally and with Docker
-- [ ] `AI-LOG.md`: tool, task, what you changed, at least one mistake the AI made
+- [x] Stateless app; all data in the VibeHub database
+- [x] Dockerfile: pinned base image, non-root `USER`, `EXPOSE`, `HEALTHCHECK`
+- [x] All keys and settings from environment variables; `.env*` in `.gitignore` and `.dockerignore`
+- [x] Secret scan in the pipeline (detect-secrets)
+- [x] `/healthz` (and `/readyz`) return 200; resource limits set on VibeHub
+- [x] Unit tests + pipeline: lint → test → bandit → pip-audit → detect-secrets
+- [x] README: how to run it locally and with Docker
+- [x] `AI-LOG.md`: tool, task, what you changed, at least one mistake the AI made
 - [ ] You can explain every line (the instructor may pick a file in the demo)
 
 ---
@@ -122,11 +122,11 @@ def requirement_status(test_statuses):  # latest run of each linked test
 Today is Saturday 5 December. There are 17 days until the presentation.
 
 ### Week 0 · Sat 5 – Sun 7 Dec · Setup
-- [ ] Finish `gh auth login`; create the private repo `ceng413-project` and push
+- [x] Finish `gh auth login`; create the private repo `ceng413-project` and push
 - [ ] Create the GitHub personal access token (scopes `repo`, `workflow`)
 - [ ] Watch the rest of the 1 Dec recording: VibeHub steps + the exact FR list
-- [ ] Sign in to VibeHub, connect the repo, add the seed files (`AGENTS.md`, `PRODUCT.md`, `docs/`)
-- [ ] **Hello-world deploy:** Flask app with `/healthz` live on VibeHub
+- [x] Sign in to VibeHub, connect the repo (the seed files `AGENTS.md`, `PRODUCT.md`, `docs/` were not added)
+- [x] **Hello-world deploy:** Flask app with `/healthz` live on VibeHub
 
 ### Week 1 · Mon 8 – Sun 13 Dec · Base and publish (FR-01 – FR-13)
 - [x] Database tables + connection from `DATABASE_URL`
@@ -142,13 +142,15 @@ Today is Saturday 5 December. There are 17 days until the presentation.
 - [x] Derived status functions + their unit tests (FR-20 – 22)
 - [x] Sprint board with auto refresh, run history (FR-23 – 24)
 - [x] Add pip-audit + detect-secrets to the pipeline, all green
-- [ ] Resource limits on VibeHub
+- [x] Resource limits on VibeHub (300m CPU, 350 MiB; read from the live pod on 18 Dec)
 
 ### Polish · Sat 19 – Mon 21 Dec
-- [ ] README, `AI-LOG.md`, screenshot of a green pipeline
+- [x] README, `AI-LOG.md`
+- [ ] Screenshot of a green pipeline
 - [ ] Optional, only if everything above works: roles + 403 for QA deleting a requirement
-- [ ] Prepare demo data (the DentEase sample project, see section 7) and 5–6 presentation slides
-- [ ] Rehearse the demo twice on the live VibeHub URL
+- [x] Prepare demo data (the DentEase sample project, see section 7)
+- [ ] 5–6 presentation slides
+- [ ] Rehearse the demo twice on a local copy, so the live DentEase numbers stay as in DEMO.md
 
 ### Tue 22 Dec · Presentation
 
@@ -214,7 +216,7 @@ same routes, same form fields, same database schema, no new dependency.
   contrast at least 4.5:1.
 - [x] Regression tests: `tests/test_ui.py` (numbers match the database, navigation
   on every page, no inline style or script, empty states, confirmation pages).
-- [ ] Build and deploy (needs the student's approval).
+- [x] Built and deployed on 17 Dec 2026 as release `20261217.6` (commit b4548dd).
 
 ---
 
@@ -244,3 +246,35 @@ Started 17 Dec 2026. No route, form, schema or UI change.
 - [x] Built and deployed on 18 Dec 2026 as release `20261218.1` (commit 52602d9); the
   `/home/appuser` error is gone from the live start-up log.
 
+---
+
+## 11. Independent audit (18 Dec 2026)
+
+ChatGPT read the source archive of commit 33214b4. Claude Code reproduced every finding
+before anything was changed. Root causes and before/after results: [AI-LOG.md](AI-LOG.md).
+
+| # | Finding | Result | Action |
+| --- | --- | --- | --- |
+| 1 | Two copies of one run form at the same moment | Confirmed bug | Fixed |
+| 2 | Duplicate requirement codes and sprint names | Confirmed bug (create and edit) | Fixed |
+| 3 | Sprint locking is not consistent | No rule could be broken: each result also happens without parallel requests | Sprint edit now locks too (part of 2); the rest unchanged |
+| 4 | 115 NOFIX findings instead of 109 | Open: the log names only 50 | Compare the full reports on VibeHub |
+| 5 | Old test count and checkboxes | Confirmed | Fixed |
+| 6 | Pages load the full run history | Limitation, not a problem at demo size | After the presentation |
+
+- [x] Fixes 1, 2 and 5, with regression tests. No migration, no new dependency, no visible
+  UI change.
+- [x] Fixes committed and pushed on 18 Dec 2026, with the student's approval.
+- [ ] Build and deploy the fixes (needs the student's approval).
+- [ ] Finding 4: name the 6 new NOFIX findings.
+- [ ] After the presentation, finding 6: load only the latest run of each test case.
+  Measured locally with 36 tests: 19–51 ms per page with 3 runs per test, 0.7–1.5 s and
+  231 MiB for one process with 400.
+
+### Before handing in
+
+- [ ] Fixes live, CI green, pod healthy
+- [ ] The instructor can open the repo (it is private)
+- [ ] Screenshot of the green pipeline, slides, two rehearsals (section 5)
+- [ ] I can explain every line (section 4)
+- [ ] Public web access still off

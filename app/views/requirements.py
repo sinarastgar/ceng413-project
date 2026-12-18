@@ -3,6 +3,10 @@
 A requirement belongs to an epic, so its project is `requirement.epic.project`.
 Its status is never stored: it is computed from the latest run of each linked
 test case (app/status.py), so the list filter by status works on computed values.
+
+Codes are unique inside a project. Creating and editing lock the project row before
+checking the code (SELECT ... FOR UPDATE in PostgreSQL), so two requests at the same
+moment cannot both find the same code free.
 """
 
 import re
@@ -44,6 +48,14 @@ def project_requirements(project: Project) -> list[Requirement]:
         .order_by(Requirement.id)
     )
     return list(db.session.scalars(query))
+
+
+def lock_project(project_id: int) -> Project:
+    """Lock a project's row until the transaction ends (no-op in SQLite).
+
+    Take this lock before checking that a name or code is free, and before any sprint
+    lock: every request locks in the order project, then sprint, so none can deadlock."""
+    return db.session.get(Project, project_id, with_for_update=True)
 
 
 def code_taken(project: Project, code: str, exclude: Requirement | None = None) -> bool:
@@ -217,6 +229,7 @@ def create(project_id: int):
     project = db.get_or_404(Project, project_id)
     errors = FormErrors()
     if request.method == "POST":
+        lock_project(project.id)
         fields = _read_requirement(project, errors, None)
         if not errors:
             requirement = Requirement(**fields)
@@ -256,6 +269,7 @@ def edit(requirement_id: int):
     project = requirement.epic.project
     errors = FormErrors()
     if request.method == "POST":
+        lock_project(project.id)
         fields = _read_requirement(project, errors, requirement)
         if not errors:
             for key, value in fields.items():
