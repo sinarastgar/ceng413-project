@@ -237,9 +237,10 @@ Started 17 Dec 2026. No route, form, schema or UI change.
   20 → 16, requirement page 11 → 8; same on PostgreSQL 16.6. `tests/test_queries.py`
   checks the counts do not grow with data.
 - [x] Unused code and dependencies: none found (every pinned package is needed).
-- [ ] Live settings (need the student's approval): set `SEED_DEMO` back to `0`
-  (DentEase is seeded; with `1` a deleted DentEase would come back on restart);
-  unlink the unused Redis component.
+- [x] `SEED_DEMO` set back to `0` on the live service on 18 Dec 2026, with the student's
+  approval (configuration release `20261218.1.1`). DentEase is seeded; with `1` a deleted
+  DentEase would come back on restart.
+- [ ] Unlink the unused Redis component (needs the student's approval; not urgent).
 - [x] Built and deployed on 18 Dec 2026 as release `20261218.1` (commit 52602d9); the
   `/home/appuser` error is gone from the live start-up log.
 
