@@ -225,8 +225,9 @@ Started 17 Dec 2026. No route, form, schema or UI change.
 - [x] TD-1 and TD-2 fixed (section 8).
 - [x] NOFIX review: a fresh `apt-get upgrade` of the amd64 base on 18 Dec leaves every
   package the scan log names at the version it was reported with, so Debian has no fix
-  for those yet. The log hides 59 of the 109 findings; the next image scan gives the new
-  total. Found that the build server caches the upgrade layer; the Dockerfile now has a
+  for those yet. The log hid 59 of the 109 findings. Scan of release `20261218.1`:
+  **115** NOFIX (50 named, the same packages and CVEs as before; the 6 new ones are in
+  the part the log hides), none gating. Found that the build server caches the upgrade layer; the Dockerfile now has a
   dated line to refresh it on purpose.
 - [x] Container review: gunicorn is PID 1 (exec form) and stops cleanly on SIGTERM
   (exit 0; `graceful_timeout` 20 s fits in Kubernetes' default 30 s, the live pod's own
@@ -239,5 +240,6 @@ Started 17 Dec 2026. No route, form, schema or UI change.
 - [ ] Live settings (need the student's approval): set `SEED_DEMO` back to `0`
   (DentEase is seeded; with `1` a deleted DentEase would come back on restart);
   unlink the unused Redis component.
-- [ ] Build and deploy.
+- [x] Built and deployed on 18 Dec 2026 as release `20261218.1` (commit 52602d9); the
+  `/home/appuser` error is gone from the live start-up log.
 
