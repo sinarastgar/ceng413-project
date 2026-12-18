@@ -27,6 +27,7 @@ from ..db import db
 from ..models import Project, Requirement, Sprint
 from .forms import FormErrors, text_field
 from .requirements import project_requirements
+from .stats import load_sprints
 
 bp = Blueprint("sprints", __name__)
 
@@ -151,7 +152,7 @@ def _detail_page(sprint: Sprint, add_error: str = ""):
 @bp.get("/projects/<int:project_id>/sprints")
 def index(project_id: int):
     project = db.get_or_404(Project, project_id)
-    return render_template("sprints/list.html", project=project, sprints=project.sprints)
+    return render_template("sprints/list.html", project=project, sprints=load_sprints(project))
 
 
 @bp.route("/projects/<int:project_id>/sprints/new", methods=["GET", "POST"])

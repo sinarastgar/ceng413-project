@@ -232,7 +232,18 @@ def create(project_id: int):
 @bp.get("/requirements/<int:requirement_id>")
 def detail(requirement_id: int):
     """FR-08: a requirement with its acceptance criteria and the tests linked to it."""
-    requirement = db.get_or_404(Requirement, requirement_id)
+    query = (
+        select(Requirement)
+        .where(Requirement.id == requirement_id)
+        .options(
+            selectinload(Requirement.sprints),
+            selectinload(Requirement.test_cases).selectinload(TestCase.steps),
+            selectinload(Requirement.test_cases)
+            .selectinload(TestCase.runs)
+            .selectinload(TestRun.results),
+        )
+    )
+    requirement = db.session.scalar(query) or abort(404)
     return render_template(
         "requirements/detail.html", requirement=requirement, project=requirement.epic.project
     )

@@ -1,12 +1,11 @@
 """Block A · Projects and epics (FR-01 – FR-04)."""
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
-from sqlalchemy import select
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from ..db import db
 from ..models import PRIORITIES, Epic, Project
 from .forms import FormErrors, choice_field, text_field
-from .stats import project_overview, project_summary
+from .stats import load_project, load_projects, project_overview, project_summary
 
 bp = Blueprint("projects", __name__)
 
@@ -14,8 +13,7 @@ bp = Blueprint("projects", __name__)
 @bp.get("/")
 def index():
     show_archived = request.args.get("archived") == "1"
-    query = select(Project).where(Project.archived == show_archived).order_by(Project.id)
-    projects = db.session.scalars(query).all()
+    projects = load_projects(show_archived)
     return render_template(
         "projects/list.html",
         projects=projects,
@@ -65,7 +63,7 @@ def toggle_archive(project_id: int):
 
 @bp.get("/projects/<int:project_id>")
 def detail(project_id: int):
-    project = db.get_or_404(Project, project_id)
+    project = load_project(project_id) or abort(404)
     return _detail_page(project, request.args.get("archived") == "1", FormErrors(), {})
 
 

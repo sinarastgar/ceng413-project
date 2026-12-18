@@ -1,6 +1,11 @@
 # QualityTrack container image
-# Pinned base image: an exact version, never "latest".
-FROM python:3.13.18-slim-trixie
+# Pinned base image: an exact version and its digest, never "latest" (TD-2).
+# The digest is the multi-platform index of the Docker Official Image
+# python:3.13.18-slim-trixie (linux/amd64 manifest sha256:e123d49d…2168d),
+# checked on 17 Dec 2026 with `docker buildx imagetools inspect` and the Docker
+# Hub API. A tag can be pushed again; a digest cannot change. To update: pick the
+# new tag, read its digest the same way, and change both together.
+FROM python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -10,9 +15,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Apply published Debian security updates to the pinned base image
-# (glibc, OpenSSL, zstd, shadow). The base tag stays pinned; this layer
+# (glibc, OpenSSL, zstd, shadow). The base stays pinned; this layer
 # only installs fixed versions of packages the image already has.
-RUN apt-get update \
+# The build server caches this layer, so a plain rebuild does NOT fetch new
+# fixes. To pull them in, change the date below: it changes the command and so
+# the cache key. (The digest change in FROM also refreshes it.)
+RUN echo "security updates as of 2026-12-17" \
+ && apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*

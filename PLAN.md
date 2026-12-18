@@ -191,8 +191,8 @@ application.
 
 | # | Item | Why it matters | Found |
 | --- | --- | --- | --- |
-| TD-1 | **Gunicorn home directory permission.** The user is created with `--no-create-home`, so at start-up gunicorn logs `Control server error: [Errno 13] Permission denied: '/home/appuser'`. The app still serves requests. | An error line in every start-up log; the gunicorn control server does not run. Fix options: give gunicorn a writable directory it may use, or turn the control server off in `gunicorn.conf.py`. Also present before the 16 Dec Dockerfile fix. | 16 Dec 2026, local image test |
-| TD-2 | **Pin the base image by digest.** `FROM python:3.13.18-slim-trixie` is pinned by tag only; a tag can be pushed again with different content. | Reproducible, tamper-proof builds: use `python:3.13.18-slim-trixie@sha256:…` and update the digest on purpose (for example when a new Debian security release lands). | 16 Dec 2026, image-scan fix |
+| TD-1 ✅ | **Gunicorn home directory permission.** *Fixed 17 Dec 2026 (Phase 8): `control_socket_disable = True` in `gunicorn.conf.py`; still non-root, works with a read-only root filesystem.* The user is created with `--no-create-home`, so at start-up gunicorn logs `Control server error: [Errno 13] Permission denied: '/home/appuser'`. The app still serves requests. | An error line in every start-up log; the gunicorn control server does not run. Fix options: give gunicorn a writable directory it may use, or turn the control server off in `gunicorn.conf.py`. Also present before the 16 Dec Dockerfile fix. | 16 Dec 2026, local image test |
+| TD-2 ✅ | **Pin the base image by digest.** *Fixed 17 Dec 2026 (Phase 8): `FROM python:3.13.18-slim-trixie@sha256:168d3a5d…82a7`, checked with `docker buildx imagetools inspect` and the Docker Hub API.* `FROM python:3.13.18-slim-trixie` is pinned by tag only; a tag can be pushed again with different content. | Reproducible, tamper-proof builds: use `python:3.13.18-slim-trixie@sha256:…` and update the digest on purpose (for example when a new Debian security release lands). | 16 Dec 2026, image-scan fix |
 
 ---
 
@@ -215,4 +215,29 @@ same routes, same form fields, same database schema, no new dependency.
 - [x] Regression tests: `tests/test_ui.py` (numbers match the database, navigation
   on every page, no inline style or script, empty states, confirmation pages).
 - [ ] Build and deploy (needs the student's approval).
+
+---
+
+## 10. Technical debt resolution (Phase 8)
+
+Started 17 Dec 2026. No route, form, schema or UI change.
+
+- [x] TD-1 and TD-2 fixed (section 8).
+- [x] NOFIX review: a fresh `apt-get upgrade` of the amd64 base on 18 Dec leaves every
+  package the scan log names at the version it was reported with, so Debian has no fix
+  for those yet. The log hides 59 of the 109 findings; the next image scan gives the new
+  total. Found that the build server caches the upgrade layer; the Dockerfile now has a
+  dated line to refresh it on purpose.
+- [x] Container review: gunicorn is PID 1 (exec form) and stops cleanly on SIGTERM
+  (exit 0; `graceful_timeout` 20 s fits in Kubernetes' default 30 s, the live pod's own
+  value was not checked); probes `/healthz` and `/readyz`;
+  about 100 MiB of the 350 MiB limit with 2 workers (measured locally).
+- [x] N+1 queries removed: start page 68 → 7 queries, sprint list 65 → 6, overview
+  20 → 16, requirement page 11 → 8; same on PostgreSQL 16.6. `tests/test_queries.py`
+  checks the counts do not grow with data.
+- [x] Unused code and dependencies: none found (every pinned package is needed).
+- [ ] Live settings (need the student's approval): set `SEED_DEMO` back to `0`
+  (DentEase is seeded; with `1` a deleted DentEase would come back on restart);
+  unlink the unused Redis component.
+- [ ] Build and deploy.
 

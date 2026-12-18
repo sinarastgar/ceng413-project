@@ -100,6 +100,56 @@ def run_total(project: Project) -> int:
     return db.session.scalar(query) or 0
 
 
+def with_status():
+    """Loader option chain for what a requirement's derived status needs.
+
+    Status comes from the latest run of every linked test case, so a page that shows
+    statuses needs test cases, their runs and the runs' step results. Loading them
+    with selectinload costs one query per level instead of one per row (no N+1).
+    """
+    return selectinload(Requirement.test_cases).selectinload(TestCase.runs).selectinload(
+        TestRun.results
+    )
+
+
+def load_projects(archived: bool) -> list[Project]:
+    """Projects for the start page, with everything their cards count in a few queries."""
+    query = (
+        select(Project)
+        .where(Project.archived == archived)
+        .order_by(Project.id)
+        .options(
+            selectinload(Project.epics).selectinload(Epic.requirements).options(with_status()),
+            selectinload(Project.sprints),
+        )
+    )
+    return list(db.session.scalars(query))
+
+
+def load_project(project_id: int) -> Project | None:
+    """One project for its overview: epics, sprints and their requirements loaded at once."""
+    query = (
+        select(Project)
+        .where(Project.id == project_id)
+        .options(
+            selectinload(Project.epics).selectinload(Epic.requirements),
+            selectinload(Project.sprints).selectinload(Sprint.requirements),
+        )
+    )
+    return db.session.scalar(query)
+
+
+def load_sprints(project: Project) -> list[Sprint]:
+    """A project's sprints with what their progress bars need, in a few queries."""
+    query = (
+        select(Sprint)
+        .where(Sprint.project_id == project.id)
+        .order_by(Sprint.id)
+        .options(selectinload(Sprint.requirements).options(with_status()))
+    )
+    return list(db.session.scalars(query))
+
+
 def project_overview(project: Project, today: date | None = None) -> dict:
     """Everything the project overview shows, counted from the database."""
     requirements = [req for req in project_requirements(project) if not req.epic.archived]

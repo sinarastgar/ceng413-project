@@ -29,6 +29,11 @@ docker run --rm -p 8080:8080 qualitytrack
 curl localhost:8080/healthz    # {"status":"ok"}
 ```
 
+The base image is pinned by tag **and digest**. The app runs as user 10001, also with a
+read-only root filesystem (`--read-only --tmpfs /tmp`), and stops cleanly on SIGTERM.
+To pull in new Debian security fixes, change the date in the `apt-get upgrade` line:
+the build server caches that layer otherwise.
+
 ## Quality gates
 
 Run every check, in the same order as the CI pipeline:
@@ -59,7 +64,7 @@ All settings come from environment variables. No secrets are in the code or the 
 | `APP_NAME` | `QualityTrack` | Name shown in the header |
 | `WEB_CONCURRENCY` | `2` | Number of gunicorn workers |
 | `SECRET_KEY` | random per process | Signs the session cookie (and so the CSRF token). **Set it in production** as a secret env var, or sessions break on every restart |
-| `SEED_DEMO` | `0` | `1` = add the fictional DentEase demo project at start-up if it is missing (see [Demo data](#demo-data-dentease)) |
+| `SEED_DEMO` | `0` | `1` = add the fictional DentEase demo project at start-up if it is missing (see [Demo data](#demo-data-dentease)). Set it back to `0` once seeded |
 | `SESSION_COOKIE_SECURE` | `1` | Send the session cookie over HTTPS only. Use `0` only for local plain-HTTP runs |
 
 ## Endpoints

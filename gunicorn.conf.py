@@ -10,3 +10,8 @@ errorlog = "-"
 # Build the app once in the master process, so the tables are created only once
 # (not by every worker at the same time).
 preload_app = True
+# No control socket. Gunicorn 25.1+ opens one in $HOME/.gunicorn for the
+# `gunicornc` tool; the container user has no home directory, so it only logged
+# "Permission denied: '/home/appuser'" (TD-1). The app never uses gunicornc,
+# and one management socket less is one thing less to protect.
+control_socket_disable = True
