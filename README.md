@@ -205,7 +205,7 @@ Known limits (decisions, not bugs):
 - A closed sprint shows the current status of its requirements, not a snapshot from the day it closed.
 - A test can run only when it has steps and its epic is not archived.
 - Who ran a test is a typed name ("Run by"); there are no user accounts (roles are an optional feature), only the shared edit password.
-- The duplicate-run key lives in the browser session, so two different browsers sending at the same moment both save a run (both are real runs).
+- Two browsers sending at the same moment both save a run if the tester name, a result or a note differs (both are real runs). If all are the same, the second counts as a copy and is not saved.
 
 ## Demo data (DentEase)
 
@@ -242,7 +242,7 @@ How the seed keeps data safe:
 
 ## Engineering rules followed
 
-- Stateless app; data will live in the VibeHub database
+- Stateless app; all data is in the VibeHub database
 - Pinned base image (`python:3.13.18-slim-trixie`), non-root user, `HEALTHCHECK`
 - Exact versions for every dependency
 - Graceful shutdown: 20 seconds on SIGTERM

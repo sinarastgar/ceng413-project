@@ -146,10 +146,10 @@ Today is Saturday 5 December. There are 17 days until the presentation.
 
 ### Polish · Sat 19 – Mon 21 Dec
 - [x] README, `AI-LOG.md`
-- [ ] Screenshot of a green pipeline
+- [x] Screenshot of a green pipeline (19 Dec)
 - [ ] Optional, only if everything above works: roles + 403 for QA deleting a requirement
 - [x] Prepare demo data (the DentEase sample project, see section 7)
-- [ ] 5–6 presentation slides
+- [x] Slides: not needed, the project is presented directly from GitHub
 - [ ] Rehearse the demo twice on a local copy, so the live DentEase numbers stay as in DEMO.md
 
 ### Tue 22 Dec · Presentation
@@ -266,7 +266,9 @@ before anything was changed. Root causes and before/after results: [AI-LOG.md](A
   UI change.
 - [x] Fixes committed and pushed on 18 Dec 2026, with the student's approval.
 - [x] Built and deployed on 18 Dec 2026 as release `20261218.2` (commit 2fa290d).
-- [ ] Finding 4: name the 6 new NOFIX findings (and the 2 more in the scan of `20261218.2`, 117 in all).
+- [ ] Finding 4: name the new NOFIX findings. The final release has **123**, 14 more than the 109
+  of 17 Dec: 4 are named (CVE-2026-146837 and CVE-2026-146838, each in `libc6` and `libc-bin`),
+  10 are in the part the log hides. None has a published fix. Details: [AI-LOG.md](AI-LOG.md).
 - [ ] After the presentation, finding 6: load only the latest run of each test case.
   Measured locally with 36 tests: 19–51 ms per page with 3 runs per test, 0.7–1.5 s and
   231 MiB for one process with 400.
@@ -275,7 +277,8 @@ before anything was changed. Root causes and before/after results: [AI-LOG.md](A
 
 - [x] Fixes live, CI green, pod healthy (18 Dec 2026)
 - [x] The instructor can open the repo (public since 19 Dec 2026)
-- [ ] Screenshot of the green pipeline, two rehearsals (section 5)
+- [x] Screenshot of the green pipeline
+- [ ] Two rehearsals (section 5)
 - [ ] I can explain every line (section 4)
 - [x] Public web address, after View Mode / Edit Mode was live and `EDIT_PASSWORD` was set
   (section 12)
@@ -295,4 +298,9 @@ offers no login for this project, so the app checks it itself. Reading stays ope
 - [x] Checked live: all 87 pages show only the DentEase data; 84 changes without the password
   refused; Edit Mode and Log out tried by the student
 - [x] Found in that check: `http://` was not sent to `https://`. Fixed, with 5 test cases
-- [ ] The HTTPS fix is deployed and checked live
+- [x] The HTTPS fix is live as release `20261219.2` (commit b11345f), **the final release**:
+  `http://` answers 301 to `https://`, without a redirect loop
+- [x] Tests for this release: 357 pass. The 4 PostgreSQL tests were skipped and not rerun; they
+  last passed with the code of `20261219.1`
+- [x] Market page updated in English and Turkish (live address, View Mode / Edit Mode, 357 tests)
+- Known limitation: 123 NOFIX findings remain in the image (see section 11, finding 4)
