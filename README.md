@@ -173,6 +173,9 @@ Requirements, Sprints, Board, Traceability) and a breadcrumb trail on top. Below
   update is outlined for a moment (off when the system asks for reduced motion).
 - **Status** is never shown by colour alone: every badge and tile has an icon and a
   word. Text colours reach at least 4.5:1 contrast.
+- **Light and dark theme**: the button in the top bar switches; until a visitor chooses, the
+  system's setting decides. The choice is kept in the browser (`localStorage`). Both themes use
+  the same colour names in `style.css`; `app/static/theme.js` only sets which values count.
 - **No outside files**: system fonts, icons as SVG files of the app, bars drawn as SVG.
   The Content Security Policy (`default-src 'self'`) needs no exception: no inline
   styles or scripts, no CDN.

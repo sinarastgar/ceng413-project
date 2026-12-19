@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ config.APP_NAME }}{% endblock %}</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>{# no defer: sets the theme before the first paint #}
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
@@ -37,6 +38,8 @@
     <symbol id="i-sprints" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></symbol>
     <symbol id="i-board" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M6.2 2.5v11M9.8 2.5v11"/></symbol>
     <symbol id="i-trace" viewBox="0 0 16 16"><circle cx="4" cy="3.5" r="1.5"/><circle cx="4" cy="12.5" r="1.5"/><circle cx="12" cy="8" r="1.5"/><path d="M4 5v6M4 8h6.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></symbol>
     <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></symbol>
   </svg>
   <div class="app">
@@ -72,6 +75,9 @@
             <span class="mode-badge mode-view">View Mode</span>
             {% if endpoint != "access.unlock" %}<a href="{{ url_for('access.unlock', next=request.full_path.rstrip('?') if request.method == 'GET' else '/') }}">Edit</a>{% endif %}
           {% endif %}
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">
+            <span class="to-light">{{ icon("sun") }}</span><span class="to-dark">{{ icon("moon") }}</span>
+          </button>
         </div>
       </header>
       <main id="main" class="page" tabindex="-1">

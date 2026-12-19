@@ -304,3 +304,15 @@ offers no login for this project, so the app checks it itself. Reading stays ope
   last passed with the code of `20261219.1`
 - [x] Market page updated in English and Turkish (live address, View Mode / Edit Mode, 357 tests)
 - Known limitation: 123 NOFIX findings remain in the image (see section 11, finding 4)
+
+## 13. Dark theme (19 Dec 2026)
+
+Presentation only: no route, form, database, permission or CSP change, no new dependency.
+
+- [x] Light / dark button in the top bar; follows the system until the visitor chooses; the
+  choice is kept in `localStorage`
+- [x] 8 new tests (`tests/test_theme.py`): every colour exists in both themes, text contrast is
+  at least 4.5:1, no rule has a fixed colour that ignores the theme
+- [x] Text contrast measured in the browser on all pages, in View Mode and Edit Mode: lowest
+  4.7:1 (light) and 5.4:1 (dark). Checked at 1280, 768 and 375 px
+- [ ] Deployed and checked live

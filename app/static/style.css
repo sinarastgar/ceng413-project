@@ -3,6 +3,7 @@
    Status is never shown by colour alone: every status also has an icon and a word. */
 
 :root {
+  color-scheme: light;     /* native controls: select, date picker, scrollbars */
   --canvas: #f6f7f9;       /* sidebar, board columns, quiet areas */
   --surface: #ffffff;      /* page, panels, tables */
   --ink: #1a1d24;          /* main text */
@@ -12,8 +13,18 @@
   --line-strong: #cdd2db;
   --hover: #eceef2;
   --cobalt: #3446c8;       /* actions and links only */
-  --cobalt-hover: #2a39a6;
   --cobalt-tint: #eef0fc;
+  --cobalt-edge: #cdd3f5;
+  --underline: rgba(52, 70, 200, 0.35);
+  --button: #3446c8;  --button-hover: #2a39a6;  /* filled, with white text */
+  --danger: #b42318;  --danger-hover: #8f1b12;
+  --closed: #2a2f3a;
+  --topbar: rgba(255, 255, 255, 0.96);
+  --empty: #fcfcfd;
+  --quiet: #fafbfc;        /* table head, row under the pointer */
+  --placeholder: #687082;  /* 4.9:1 on white */
+  --pass-ink: #14532d;     /* text of a success message */
+  --wait-ink: #5c3d00;     /* text of a note */
 
   --pass: #1e7a45;  --pass-tint: #e6f3eb;  --pass-edge: #cbe5d5;  --pass-fill: #2b8a55;
   --fail: #b42318;  --fail-tint: #fcebe9;  --fail-edge: #f2c6c1;  --fail-fill: #d0392b;
@@ -24,6 +35,40 @@
   --radius-m: 10px;  /* panels, tables */
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Dark theme: the same names with other values, so no rule below knows about themes.
+   theme.js sets data-theme (the visitor's choice, else the system's). Paper stays light. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --canvas: #12151b;
+    --surface: #191d25;
+    --ink: #e7eaf0;
+    --ink-2: #c5cbd6;
+    --slate: #9ea7b6;
+    --line: #2b313c;
+    --line-strong: #465062;
+    --hover: #222731;
+    --cobalt: #a3b0ff;
+    --cobalt-tint: #242b4d;
+    --cobalt-edge: #3d4880;
+    --underline: rgba(163, 176, 255, 0.4);
+    --button: #4a5cd8;  --button-hover: #5a6bdf;
+    --danger: #c0392b;  --danger-hover: #a93125;
+    --closed: #414a5b;
+    --topbar: rgba(25, 29, 37, 0.96);
+    --empty: #161a21;
+    --quiet: #1f242d;
+    --placeholder: #8d96a6;
+    --pass-ink: #a9e5c0;
+    --wait-ink: #f2d596;
+
+    --pass: #74d79c;  --pass-tint: #173324;  --pass-edge: #28553c;  --pass-fill: #37a56a;
+    --fail: #ff9f95;  --fail-tint: #3d1e1c;  --fail-edge: #65302c;  --fail-fill: #e45a4d;
+    --wait: #f0c061;  --wait-tint: #382b10;  --wait-edge: #5d481d;  --wait-fill: #d89b27;
+    --none: #a9b1bf;  --none-tint: #282e39;  --none-edge: #3c4452;  --none-fill: #6b7587;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -39,7 +84,7 @@ h3 { font-size: 14px; font-weight: 600; margin: 24px 0 10px; }
 p { margin: 0 0 10px; }
 a { color: var(--cobalt); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 2px; }
-p a, dd a, .empty a, li a { text-decoration: underline; text-decoration-color: rgba(52, 70, 200, 0.35); text-underline-offset: 2px; }
+p a, dd a, .empty a, li a { text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 2px; }
 p a:hover, dd a:hover, .empty a:hover, li a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 2px; }
 main:focus { outline: none; }
@@ -65,7 +110,7 @@ main:focus { outline: none; }
   color: var(--ink); font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
 .brand:hover { text-decoration: none; }
 .brand-mark { width: 22px; height: 22px; flex: none; }
-.brand-mark rect { fill: var(--cobalt); }
+.brand-mark rect { fill: #3446c8; } /* the logo is the same in both themes */
 .brand-mark path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .nav { display: grid; gap: 2px; }
 .nav-link { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--radius-s);
@@ -81,7 +126,7 @@ main:focus { outline: none; }
 
 .workspace { min-width: 0; display: flex; flex-direction: column; }
 .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; min-height: 52px;
-  padding: 0 32px; background: rgba(255, 255, 255, 0.96); border-bottom: 1px solid var(--line); }
+  padding: 0 32px; background: var(--topbar); border-bottom: 1px solid var(--line); }
 .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; list-style: none; margin: 0; padding: 0;
   font-size: 13px; color: var(--slate); }
 .crumbs li + li::before { content: "/"; color: var(--line-strong); margin-right: 6px; }
@@ -89,10 +134,16 @@ main:focus { outline: none; }
 .crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .crumbs [aria-current] { color: var(--ink); font-weight: 500; }
 .mode { display: flex; align-items: center; gap: 10px; margin-left: auto; padding-left: 16px; font-size: 13px; white-space: nowrap; }
-.mode button { white-space: nowrap; }
+.mode button.link { white-space: nowrap; }
 .mode-badge { padding: 2px 8px; border: 1px solid; border-radius: var(--radius-s); font-size: 12px; font-weight: 600; }
 .mode-view { color: var(--none); background: var(--none-tint); border-color: var(--none-edge); }
 .mode-edit { color: var(--wait); background: var(--wait-tint); border-color: var(--wait-edge); }
+/* The theme button shows the theme it switches to. Without JavaScript there is no data-theme:
+   the page is light and the button, which could do nothing, is not shown. */
+button.theme-toggle { width: 32px; padding: 0; background: none; border-color: transparent; color: var(--slate); }
+button.theme-toggle:hover { background: var(--hover); border-color: transparent; color: var(--ink); }
+:root:not([data-theme]) .theme-toggle { display: none; }
+:root[data-theme="light"] .theme-toggle .to-light, :root[data-theme="dark"] .theme-toggle .to-dark { display: none; }
 .page { width: 100%; max-width: 1240px; padding: 28px 32px 56px; }
 
 /* ---------------------------------------------------------------- Page header */
@@ -117,13 +168,13 @@ button, .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 32px; padding: 0 12px; border-radius: var(--radius-s);
   font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1.2; cursor: pointer; white-space: nowrap;
-  background: var(--cobalt); color: #fff; border: 1px solid var(--cobalt); text-decoration: none;
+  background: var(--button); color: #fff; border: 1px solid var(--button); text-decoration: none;
 }
-button:hover, .button:hover { background: var(--cobalt-hover); border-color: var(--cobalt-hover); text-decoration: none; }
+button:hover, .button:hover { background: var(--button-hover); border-color: var(--button-hover); text-decoration: none; }
 button.secondary, .button.secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
 button.secondary:hover, .button.secondary:hover { background: var(--canvas); border-color: var(--line-strong); }
-button.danger, .button.danger { background: var(--fail); border-color: var(--fail); }
-button.danger:hover { background: #8f1b12; border-color: #8f1b12; }
+button.danger, .button.danger { background: var(--danger); border-color: var(--danger); }
+button.danger:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
 button.link { display: inline; min-height: 0; padding: 0; background: none; border: 0; color: var(--cobalt);
   font-size: inherit; white-space: normal; }
 button.link:hover { background: none; text-decoration: underline; }
@@ -160,17 +211,17 @@ a.badge { text-decoration: none; }
   line-height: 22px; vertical-align: middle; white-space: nowrap; }
 .state-planned { background: var(--none-tint); color: var(--slate); }
 .state-active { background: var(--cobalt-tint); color: var(--cobalt); }
-.state-closed { background: #2a2f3a; color: #fff; }
+.state-closed { background: var(--closed); color: #fff; }
 
 /* ---------------------------------------------------------------- Messages and empty states */
 .flash { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 10px 14px;
   background: var(--pass-tint); border: 1px solid var(--pass-edge); border-radius: var(--radius-s);
-  color: #14532d; font-weight: 500; }
+  color: var(--pass-ink); font-weight: 500; }
 .error { color: var(--fail); font-size: 13px; font-weight: 500; }
 .note { background: var(--wait-tint); border: 1px solid var(--wait-edge); border-radius: var(--radius-s);
-  padding: 10px 14px; color: #5c3d00; }
+  padding: 10px 14px; color: var(--wait-ink); }
 .empty { margin: 8px 0 16px; padding: 18px 20px; border: 1px dashed var(--line-strong); border-radius: var(--radius-m);
-  color: var(--slate); background: #fcfcfd; }
+  color: var(--slate); background: var(--empty); }
 .empty .button { margin-top: 10px; }
 div.empty p { margin: 0; }
 
@@ -244,11 +295,11 @@ td progress { width: 70px; }
 table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius-m); }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 12.5px; font-weight: 500; color: var(--slate); background: #fafbfc; white-space: nowrap; padding-block: 8px; }
+th { font-size: 12.5px; font-weight: 500; color: var(--slate); background: var(--quiet); white-space: nowrap; padding-block: 8px; }
 thead tr:first-child th:first-child { border-top-left-radius: var(--radius-m); }
 thead tr:first-child th:last-child { border-top-right-radius: var(--radius-m); }
 tbody tr:last-child td { border-bottom: 0; }
-tbody tr:hover td { background: #fafbfc; }
+tbody tr:hover td { background: var(--quiet); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 table.steps td:first-child { width: 3ch; font-weight: 700; color: var(--slate); }
 .row.step-actions { gap: 4px 12px; flex-wrap: nowrap; white-space: nowrap; }
@@ -263,7 +314,7 @@ input, select, textarea {
 textarea { line-height: 1.5; resize: vertical; }
 select { max-width: 100%; } /* long option texts must not widen the page on a phone */
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 0; border-color: var(--cobalt); }
-::placeholder { color: #687082; } /* 4.9:1 on white */
+::placeholder { color: var(--placeholder); }
 input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(--cobalt); width: 16px; height: 16px; }
 form.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 0 0 16px; padding: 12px 14px;
   background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-m); }
@@ -349,6 +400,7 @@ label.choice:not(.pass):not(.fail):has(input:checked) { background: var(--none-t
   .nav-link { white-space: nowrap; padding: 6px 10px; }
   .nav-project, .sidebar-foot { display: none; }
   .topbar { position: static; min-height: 44px; padding: 8px 16px; }
+  .theme-toggle { position: absolute; top: 8px; right: 12px; } /* next to the logo, where there is room */
   .page { padding: 20px 16px 40px; }
 }
 @media (max-width: 760px) {
@@ -393,7 +445,7 @@ h2 .count { margin-left: 6px; vertical-align: 2px; }
 .lifecycle { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .lifecycle li { padding: 0 10px; line-height: 24px; border-radius: 999px; font-size: 13px; color: var(--slate);
   background: var(--canvas); border: 1px solid var(--line); }
-.lifecycle li.step-now { color: var(--cobalt); background: var(--cobalt-tint); border-color: #cdd3f5; font-weight: 600; }
+.lifecycle li.step-now { color: var(--cobalt); background: var(--cobalt-tint); border-color: var(--cobalt-edge); font-weight: 600; }
 
 /* Confirmation and error pages: one question, what it changes, two clear choices. */
 .confirm { max-width: 640px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); }
