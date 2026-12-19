@@ -8,6 +8,9 @@ requirements with acceptance criteria, and a QA analyst writes and runs test
 cases. When a test result is saved, the requirement and the sprint show it
 right away (traceability: epic → requirement → test case → step → result).
 
+**Live app:** <https://ceng413-230212320.okan-uni.atptech.services> (View Mode for everybody, with the
+fictional DentEase project).
+
 See [PLAN.md](PLAN.md) for the features (FR-01 to FR-24) and the timeline.
 
 ## Run locally
@@ -95,6 +98,8 @@ user accounts and no new tables; the code is in `app/access.py`.
 - **Session.** Edit Mode ends after 4 hours, on "Log out", and everywhere at once when the
   password or `SECRET_KEY` changes. Unlocking starts a new session with a new CSRF token. The
   cookie is signed, `HttpOnly`, `Secure` and `SameSite=Lax`, and never holds the password.
+- **HTTPS only.** A visitor who opens the live app with `http://` is sent to `https://`, so the
+  password is never typed on an unencrypted page; browsers then remember it (HSTS).
 - **CSRF protection is unchanged** and also covers the unlock and log-out forms.
 
 Known limits (decisions for a class demo):

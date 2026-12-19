@@ -18,6 +18,7 @@ in it are made up.
    - **Tab A** for the work (requirement, test, run).
    - **Tab B** on the DentEase board (Projects → DentEase → **Board**). It refreshes itself
      every 5 seconds.
+   Live app: <https://ceng413-230212320.okan-uni.atptech.services>
 3. Switch tab A to **Edit Mode**: **Edit** at the top right, then the edit password. Do it
    before sharing the screen. It lasts 4 hours. Tab B can show View Mode if it is opened in a
    private window, which is what visitors see.
@@ -54,7 +55,7 @@ in it are made up.
    `tests/test_status.py`. FR-15 *Notification preferences* has no tests, so it stays
    *Waiting for tests*: a requirement without tests is never verified.
 2. The GitHub Actions run and the VibeHub build: secret scan, SAST, dependency scan, image
-   scan, all green. 352 automated tests run in the pipeline, including the demo seed
+   scan, all green. 357 automated tests run in the pipeline, including the demo seed
    (`tests/test_demo.py`); 4 more send parallel requests to a local PostgreSQL
    (`tests/test_concurrency.py`).
 3. Safety: editing steps never changes earlier runs; a run is refused (409) if its steps changed

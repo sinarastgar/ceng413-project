@@ -275,6 +275,35 @@ def test_unlocking_starts_a_fresh_session_with_a_safe_cookie():
     assert reused.status_code == 400
 
 
+# --- HTTPS ---------------------------------------------------------------------------
+
+
+def test_plain_http_visitors_are_sent_to_https():
+    client = make_app(SESSION_COOKIE_SECURE=True).test_client()
+    plain = {"CF-Visitor": '{"scheme":"http"}', "Host": "qt.test"}
+    for path in ("/unlock?next=/projects/1", "/healthz"):
+        response = client.get(path, headers=plain)
+        assert response.status_code == 301 and response.location == f"https://qt.test{path}"
+    sent = client.post("/unlock", data={"password": TEST_PASSWORD}, headers=plain)
+    assert sent.status_code == 301 and "Set-Cookie" not in sent.headers
+
+
+@pytest.mark.parametrize("visitor", [None, '{"scheme":"https"}', "nonsense"])
+def test_https_visitors_and_health_checks_are_not_redirected(visitor):
+    client = make_app(SESSION_COOKIE_SECURE=True).test_client()
+    # The hops behind Cloudflare may say http: that must never cause a redirect loop.
+    headers = {"X-Forwarded-Proto": "http"} | ({"CF-Visitor": visitor} if visitor else {})
+    response = client.get("/healthz", headers=headers)
+    assert response.status_code == 200
+    assert response.headers["Strict-Transport-Security"] == "max-age=31536000"
+
+
+def test_local_runs_over_plain_http_still_work():
+    response = make_app().test_client().get("/healthz", headers={"CF-Visitor": '{"scheme":"http"}'})
+    assert response.status_code == 200
+    assert "Strict-Transport-Security" not in response.headers
+
+
 # --- rate limit ----------------------------------------------------------------------
 
 

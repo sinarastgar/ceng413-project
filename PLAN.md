@@ -277,7 +277,7 @@ before anything was changed. Root causes and before/after results: [AI-LOG.md](A
 - [x] The instructor can open the repo (public since 19 Dec 2026)
 - [ ] Screenshot of the green pipeline, two rehearsals (section 5)
 - [ ] I can explain every line (section 4)
-- [ ] Public web address: only after View Mode / Edit Mode is live and `EDIT_PASSWORD` is set
+- [x] Public web address, after View Mode / Edit Mode was live and `EDIT_PASSWORD` was set
   (section 12)
 
 ## 12. View Mode and Edit Mode (19 Dec 2026)
@@ -288,6 +288,11 @@ offers no login for this project, so the app checks it itself. Reading stays ope
 - [x] One check for every request; closed when the password is missing or short
 - [x] Guess limit, 4-hour sessions, log out, mode badge on every page
 - [x] 35 new tests; all FR tests run unchanged in Edit Mode. No migration, no new dependency
-- [ ] Committed and pushed, built, deployed (each with the student's approval)
-- [ ] `EDIT_PASSWORD` set by the student as a secret on VibeHub; live site shows View Mode
-- [ ] Public web address switched on by the student
+- [x] Committed and pushed, built, deployed as release `20261219.1` (commit bfe674e), each with
+  the student's approval
+- [x] `EDIT_PASSWORD` set by the student as a secret on VibeHub; live site shows View Mode
+- [x] Public web address switched on by the student: <https://ceng413-230212320.okan-uni.atptech.services>
+- [x] Checked live: all 87 pages show only the DentEase data; 84 changes without the password
+  refused; Edit Mode and Log out tried by the student
+- [x] Found in that check: `http://` was not sent to `https://`. Fixed, with 5 test cases
+- [ ] The HTTPS fix is deployed and checked live

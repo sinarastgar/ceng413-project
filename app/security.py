@@ -3,7 +3,7 @@
 import hmac
 import secrets
 
-from flask import Flask, abort, request, session
+from flask import Flask, abort, redirect, request, session
 
 CSRF_FIELD = "csrf_token"
 
@@ -17,6 +17,16 @@ def csrf_token() -> str:
 
 def init_security(app: Flask) -> None:
     app.jinja_env.globals["csrf_token"] = csrf_token
+
+    @app.before_request
+    def use_https():
+        """Cloudflare, in front of the live app, also answers on http:// and says in CF-Visitor
+        what the visitor used. Other headers describe only the hops behind it, and trusting
+        those could redirect for ever. Off for local runs over plain HTTP."""
+        visitor = request.headers.get("CF-Visitor", "").replace(" ", "")
+        if app.config["SESSION_COOKIE_SECURE"] and '"scheme":"http"' in visitor:
+            return redirect(f"https://{request.host}{request.full_path.rstrip('?')}", 301)
+        return None
 
     @app.before_request
     def check_csrf():
@@ -37,4 +47,6 @@ def init_security(app: Flask) -> None:
         response.headers.setdefault(
             "Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'"
         )
+        if app.config["SESSION_COOKIE_SECURE"]:  # from now on, only HTTPS for this host
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         return response
