@@ -9,7 +9,7 @@ cases. When a test result is saved, the requirement and the sprint show it
 right away (traceability: epic → requirement → test case → step → result).
 
 **Live app:** <https://ceng413-230212320.okan-uni.atptech.services> (View Mode for everybody, with the
-fictional DentEase project).
+fictional DentEase project). Current release: `20261219.3`.
 
 See [PLAN.md](PLAN.md) for the features (FR-01 to FR-24) and the timeline.
 
@@ -67,6 +67,11 @@ The same gates run on every push in `.github/workflows/ci.yml`.
 Four tests send real parallel requests and need PostgreSQL. They are skipped unless
 `TEST_POSTGRES_URL` names a local database whose name ends in `_test` (they drop its
 tables); the commands are at the top of `tests/test_concurrency.py`.
+
+Release `20261219.3`: 365 tests passed, 4 skipped (the PostgreSQL ones, not rerun for this
+release). VibeHub's secret, code and dependency scans found nothing. **Known limitation:** its
+image scan lists 123 vulnerabilities without a published fix (NOFIX) in the container image;
+details are in [AI-LOG.md](AI-LOG.md).
 
 ## Configuration
 

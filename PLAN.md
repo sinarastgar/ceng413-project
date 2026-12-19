@@ -298,7 +298,7 @@ offers no login for this project, so the app checks it itself. Reading stays ope
 - [x] Checked live: all 87 pages show only the DentEase data; 84 changes without the password
   refused; Edit Mode and Log out tried by the student
 - [x] Found in that check: `http://` was not sent to `https://`. Fixed, with 5 test cases
-- [x] The HTTPS fix is live as release `20261219.2` (commit b11345f), **the final release**:
+- [x] The HTTPS fix is live as release `20261219.2` (commit b11345f):
   `http://` answers 301 to `https://`, without a redirect loop
 - [x] Tests for this release: 357 pass. The 4 PostgreSQL tests were skipped and not rerun; they
   last passed with the code of `20261219.1`
@@ -315,4 +315,11 @@ Presentation only: no route, form, database, permission or CSP change, no new de
   at least 4.5:1, no rule has a fixed colour that ignores the theme
 - [x] Text contrast measured in the browser on all pages, in View Mode and Edit Mode: lowest
   4.7:1 (light) and 5.4:1 (dark). Checked at 1280, 768 and 375 px
-- [ ] Deployed and checked live
+- [x] Live as release `20261219.3` (commit fa1ff82), **the final release**: both themes work,
+  data and View Mode unchanged
+- [x] Tests for this release: 365 pass. The 4 PostgreSQL tests were skipped and not rerun; they
+  last passed with the code of `20261219.1`. No Python code of the app changed since `20261219.2`
+- [x] Market page updated in English and Turkish (dark theme, 365 tests)
+- Known limitation: 123 NOFIX findings remain in the image (section 11, finding 4)
+- Known limitation: after a deploy, browsers may keep the old stylesheet for up to 4 hours
+  (set by Cloudflare); a hard reload shows the new one

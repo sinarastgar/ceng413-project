@@ -34,8 +34,9 @@ the same pipeline checks.
 | 2026-12-19 | Claude Code | View Mode and Edit Mode: public pages are read-only, a password unlocks editing (`app/access.py`) | 35 new tests: all 21 changing routes refuse direct POST, PUT, PATCH and DELETE requests and the database stays the same; 8 of the tests fail when the check is removed. Full suite on SQLite and on PostgreSQL 16.6, all gates green, tried in the browser and with 2 gunicorn workers. No migration, no new dependency, live system not touched | Its first version left editing open to everybody when the password was not set. I asked for the opposite: no password means View Mode only |
 | 2026-12-19 | Claude Code (VibeHub MCP) | Built and deployed View Mode / Edit Mode as release `20261219.1` (commit bfe674e) | Read the build logs first: 0 findings in secret scan, SAST and SCA, build gate passed, 123 NOFIX findings (117 before; no package of ours was added, and the log names only 50). I approved the release notes before the deploy, set `EDIT_PASSWORD` as a secret myself and switched the public address on myself; the AI never saw the password | — |
 | 2026-12-19 | Claude Code (built-in browser) | Checked the public site and fixed what it found | All 87 pages have the same text as the local DentEase demo, so only fictional data is public. 84 requests to change data without the password: all 403. I tried Edit Mode and Log out myself. Found: the site also answered on `http://`, where a typed password would travel unencrypted. Fixed with a redirect and HSTS; 4 of the 5 new test cases fail on the old code | It had checked the app before publishing but only thought of plain HTTP when it saw the live site |
-| 2026-12-19 | Claude Code (VibeHub MCP) | Built and deployed the HTTPS fix as release `20261219.2` (commit b11345f), the final release, and updated the Market page (English and Turkish) | 357 tests pass. The 4 PostgreSQL tests were skipped and **not rerun** for this release; they last passed on 19 Dec with the code of `20261219.1`. Build: 0 findings in secret scan, SAST and SCA, gate passed, still 123 NOFIX. Live: `http://` answers 301 to `https://` with no loop, HSTS is sent, the data is unchanged, 5 of 5 changes without the password refused. I approved each step | It had written that the NOFIX findings new since 18 Dec cannot be named; comparing the logs line by line names 4 of them (see "Final release" below) |
+| 2026-12-19 | Claude Code (VibeHub MCP) | Built and deployed the HTTPS fix as release `20261219.2` (commit b11345f), and updated the Market page (English and Turkish) | 357 tests pass. The 4 PostgreSQL tests were skipped and **not rerun** for this release; they last passed on 19 Dec with the code of `20261219.1`. Build: 0 findings in secret scan, SAST and SCA, gate passed, still 123 NOFIX. Live: `http://` answers 301 to `https://` with no loop, HSTS is sent, the data is unchanged, 5 of 5 changes without the password refused. I approved each step | It had written that the NOFIX findings new since 18 Dec cannot be named; comparing the logs line by line names 4 of them (see "Final release" below) |
 | 2026-12-19 | Claude Code | Dark theme with a button in the top bar (`app/static/theme.js`, colours in `style.css`) | 365 tests pass (8 new), 4 PostgreSQL tests skipped. Contrast measured in the browser on every page in both themes; no Python code of the app changed. I asked to see screenshots before anything was committed | On a phone its first version put the button where "Log out" stands, so that text broke into two lines; it moved the button next to the logo |
+| 2026-12-19 | Claude Code (VibeHub MCP) | Built and deployed the dark theme as release `20261219.3` (commit fa1ff82), the final release; updated the Market page (English and Turkish) | 365 tests pass, also in GitHub Actions. The 4 PostgreSQL tests were skipped and **not rerun**. Build: 0 findings in secret scan, SAST and SCA, gate passed, still 123 NOFIX. Live: both themes work, the text of 8 main pages is the same as before, 5 of 5 changes without the password refused. I approved each step | It saw only after the deploy that Cloudflare lets browsers keep the old stylesheet for up to 4 hours; a hard reload shows the new one |
 
 ## 2026-12-16 — VibeHub build 1: image-scan failure
 
@@ -186,7 +187,7 @@ PLAN.md were ticked only where the repo or the live service shows the work is do
 
 ## 2026-12-19 — Final release: NOFIX findings
 
-Release `20261219.2` lists **123** findings without a published fix; none blocks the build.
+Release `20261219.3` lists **123** findings without a published fix; none blocks the build.
 They are not fixed, and nobody has checked which of them the app is exposed to. The log names
 only the first 50 in alphabetical order. Comparing the logs of all builds gives:
 
@@ -195,7 +196,7 @@ only the first 50 in alphabetical order. Comparing the logs of all builds gives:
 | up to 17 Dec | 109 | |
 | `20261218.1` | 115 (+6) | Not named: all 6 are in the hidden part |
 | `20261218.2` | 117 (+2) | Both named: CVE-2026-146838 in `libc6` and `libc-bin` |
-| `20261219.1` and `20261219.2` | 123 (+6) | 2 named: CVE-2026-146837 in `libc6` and `libc-bin`; 4 are in the hidden part |
+| `20261219.1`, `20261219.2` and `20261219.3` | 123 (+6) | 2 named: CVE-2026-146837 in `libc6` and `libc-bin`; 4 are in the hidden part |
 
 CVE-2026-146838 was rated HIGH on 18 Dec and MEDIUM on 19 Dec. Both CVEs are in packages
 whose version did not change, so they come from a newer vulnerability database, not from a
