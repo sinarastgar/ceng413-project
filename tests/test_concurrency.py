@@ -23,6 +23,8 @@ from app.db import db
 from app.models import Epic, Project, Requirement, Sprint, TestCase, TestRun, TestStep
 from app.views import requirements, sprints
 
+from .conftest import TEST_PASSWORD, edit_client
+
 PG_URL = os.environ.get("TEST_POSTGRES_URL", "")
 ROUNDS = 15
 
@@ -134,6 +136,7 @@ def pg():
             "SECRET_KEY": "test-only-key",  # pragma: allowlist secret
             "SESSION_COOKIE_SECURE": False,
             "CSRF_DISABLED": True,
+            "EDIT_PASSWORD": TEST_PASSWORD,
         }
     )
     with app.app_context():
@@ -152,7 +155,7 @@ def at_once(app, *requests):
     codes = [None] * len(requests)
 
     def send(index, url, data):
-        client = app.test_client()
+        client = edit_client(app)
         barrier.wait()
         codes[index] = client.post(url, data=data).status_code
 
@@ -176,7 +179,7 @@ def test_pg_same_run_form_twice_at_once(pg):
         ids = seed()
     url = f"/tests/{ids['case']}/run"
     for n in range(ROUNDS):
-        html = pg.test_client().get(url).get_data(as_text=True)
+        html = edit_client(pg).get(url).get_data(as_text=True)
         data = dict(re.findall(r'name="(run_key|fingerprint|last_run)" value="([^"]+)"', html))
         data |= {re.search(r'name="(result_\d+)"', html).group(1): "pass", "run_by": "QA"}
         assert at_once(pg, (url, data), (url, data)) == [302, 302]

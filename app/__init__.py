@@ -25,6 +25,8 @@ def create_app(config: dict | None = None) -> Flask:
         SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "1") == "1",
         # 1 = add the fictional DentEase demo project at start-up (only if it is missing).
         SEED_DEMO=os.environ.get("SEED_DEMO", "0") == "1",
+        # Unlocks Edit Mode. Missing or too short = everybody can only view (see access.py).
+        EDIT_PASSWORD=os.environ.get("EDIT_PASSWORD", "").strip(),
     )
     if config:
         app.config.update(config)
@@ -81,6 +83,10 @@ def create_app(config: dict | None = None) -> Flask:
     from .views import register_views
 
     register_views(app)
+
+    from .access import init_access
+
+    init_access(app)
 
     from .demo import register_cli
 

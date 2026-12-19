@@ -10,6 +10,8 @@ from app.models import Epic, Project, Requirement, Sprint, StepResult, TestCase,
 from app.views.board import board_columns
 from app.views.runs import steps_fingerprint
 
+from .conftest import edit_client
+
 # --- helpers -------------------------------------------------------------------------
 
 
@@ -189,7 +191,7 @@ def test_fr18_unknown_test_or_run_is_404(client):
 def test_fr18_run_requires_csrf_token(app):
     case = make_case(make_requirement(), steps=("Open",))
     app.config["CSRF_DISABLED"] = False
-    client = app.test_client()
+    client = edit_client(app)
     fields = form_fields(client, case)
     step = ordered(case)[0]
     data = {**fields, "run_by": "x", f"result_{step.id}": "pass"}
@@ -481,7 +483,7 @@ def send(app, case, fields, run_by="x", result="pass"):
     """Send a run form from a browser whose session does not know the form's key yet:
     what the server sees when two copies of one form arrive at the same moment."""
     data = {**fields, "run_by": run_by, f"result_{ordered(case)[0].id}": result}
-    return app.test_client().post(f"/tests/{case.id}/run", data=data, follow_redirects=True)
+    return edit_client(app).post(f"/tests/{case.id}/run", data=data, follow_redirects=True)
 
 
 def test_two_copies_of_one_form_at_once_save_one_run(app, client):

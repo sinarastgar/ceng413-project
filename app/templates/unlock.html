@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import crumbs, csrf %}
+{% block title %}Edit Mode · {{ config.APP_NAME }}{% endblock %}
+{% block crumbs %}{{ crumbs([("Projects", url_for('projects.index')), ("Edit Mode", None)]) }}{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Switch to Edit Mode</h1>
+      <p class="page-sub">You can view every page without a password. Creating, editing and running tests needs the edit password.</p>
+    </div>
+  </div>
+  {% if available %}
+    <form method="post" action="{{ url_for('access.unlock') }}" class="stack">
+      {{ csrf() }}
+      <input type="hidden" name="next" value="{{ target }}">
+      <label>Edit password
+        <input type="password" name="password" required autofocus autocomplete="current-password">
+        {% if error %}<span class="error" role="alert">{{ error }}</span>{% endif %}
+      </label>
+      <div class="row">
+        <button type="submit">Switch to Edit Mode</button>
+        <a class="button secondary" href="{{ url_for('projects.index') }}">Cancel</a>
+      </div>
+    </form>
+  {% else %}
+    <div class="empty">
+      <p>Edit Mode is turned off on this server, because no edit password is set.</p>
+      <a class="button secondary" href="{{ url_for('projects.index') }}">Back to projects</a>
+    </div>
+  {% endif %}
+{% endblock %}

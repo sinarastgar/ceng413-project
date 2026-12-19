@@ -9,7 +9,7 @@
       {% if project.description %}<p class="page-sub">{{ project.description }}</p>{% endif %}
     </div>
     <div class="row">
-      <a class="button secondary" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit project</a>
+      {% if can_edit() %}<a class="button secondary" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit project</a>{% endif %}
       {{ post_button(url_for('projects.toggle_archive', project_id=project.id),
                      "Restore project" if project.archived else "Archive project", "secondary") }}
     </div>
@@ -78,14 +78,14 @@
                          title="{{ req.code }}: {{ req.title }} ({{ status_label(req.status) }})">{{ icon({"verified": "check", "failed": "cross"}.get(req.status, "clock")) }}{{ req.code }}<span class="sr-only">: {{ req.title }}, {{ status_label(req.status) }}</span></a></li>
                 {% endfor %}
               </ul>
-            {% elif not project.archived %}
+            {% elif can_edit() and not project.archived %}
               <p class="muted"><a href="{{ url_for('requirements.create', project_id=project.id, epic=epic.id) }}">Add the first requirement</a></p>
             {% endif %}
           </div>
         {% endfor %}
       </div>
     {% else %}
-      <p class="empty">No epics yet, so there is nothing to verify. Add the first epic below.</p>
+      <p class="empty">No epics yet, so there is nothing to verify.{% if can_edit() %} Add the first epic below.{% endif %}</p>
     {% endif %}
 
     <h2>Recent test runs</h2>
@@ -117,7 +117,7 @@
       <a href="{{ url_for('projects.detail', project_id=project.id, archived=1) }}">Show archived epics</a>
     {% endif %}
   </div>
-  <div class="{{ 'split' if not show_archived }}">
+  <div class="{{ 'split' if can_edit() and not show_archived }}">
     <div>
       {% if epics %}
         <table>
@@ -130,10 +130,10 @@
                 <td class="num"><a href="{{ url_for('requirements.index', project_id=project.id, epic=epic.id) }}">{{ epic.requirements|length }}</a></td>
                 <td>
                   <div class="row actions">
-                    {% if not epic.archived %}
+                    {% if can_edit() and not epic.archived %}
                       <a href="{{ url_for('requirements.create', project_id=project.id, epic=epic.id) }}">Add requirement</a>
                     {% endif %}
-                    <a href="{{ url_for('projects.edit_epic', epic_id=epic.id) }}">Edit</a>
+                    {% if can_edit() %}<a href="{{ url_for('projects.edit_epic', epic_id=epic.id) }}">Edit</a>{% endif %}
                     {{ post_button(url_for('projects.toggle_epic_archive', epic_id=epic.id),
                                    "Restore" if epic.archived else "Archive", "link") }}
                   </div>
@@ -147,7 +147,7 @@
       {% endif %}
     </div>
 
-    {% if not show_archived %}
+    {% if can_edit() and not show_archived %}
       <form method="post" action="{{ url_for('projects.create_epic', project_id=project.id) }}" class="stack panel" aria-labelledby="new-epic">
         <h3 id="new-epic" class="panel-title">New epic</h3>
         {{ csrf() }}

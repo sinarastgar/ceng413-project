@@ -6,6 +6,6 @@
   <div class="page-head"><h1>Board</h1></div>
   <div class="empty">
     <p>This project has no sprints yet. The board shows the requirements of a sprint in three columns: waiting for tests, failed and verified.</p>
-    {% if not project.archived %}<a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">New sprint</a>{% endif %}
+    {% if can_edit() and not project.archived %}<a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">New sprint</a>{% endif %}
   </div>
 {% endblock %}

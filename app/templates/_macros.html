@@ -6,10 +6,11 @@
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 {%- endmacro %}
 
+{# A one-click change; not shown in View Mode. #}
 {% macro post_button(action, label, cls="") -%}
-  <form method="post" action="{{ action }}" class="inline">
+  {% if can_edit() %}<form method="post" action="{{ action }}" class="inline">
     {{ csrf() }}<button type="submit" class="{{ cls }}">{{ label }}</button>
-  </form>
+  </form>{% endif %}
 {%- endmacro %}
 
 {# Breadcrumb trail: a list of (label, url); the last item is the current page. #}

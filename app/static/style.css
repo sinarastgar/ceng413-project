@@ -88,6 +88,11 @@ main:focus { outline: none; }
 .crumbs a { color: var(--slate); text-decoration: none; }
 .crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .crumbs [aria-current] { color: var(--ink); font-weight: 500; }
+.mode { display: flex; align-items: center; gap: 10px; margin-left: auto; padding-left: 16px; font-size: 13px; white-space: nowrap; }
+.mode button { white-space: nowrap; }
+.mode-badge { padding: 2px 8px; border: 1px solid; border-radius: var(--radius-s); font-size: 12px; font-weight: 600; }
+.mode-view { color: var(--none); background: var(--none-tint); border-color: var(--none-edge); }
+.mode-edit { color: var(--wait); background: var(--wait-tint); border-color: var(--wait-edge); }
 .page { width: 100%; max-width: 1240px; padding: 28px 32px 56px; }
 
 /* ---------------------------------------------------------------- Page header */

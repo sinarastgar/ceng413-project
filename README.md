@@ -18,7 +18,15 @@ Needs Python 3.13.
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
-python wsgi.py                 # http://127.0.0.1:8080
+python wsgi.py                 # http://127.0.0.1:8080, View Mode only
+```
+
+To edit as well, give the server an edit password of your own (12 characters or more). The
+prompt keeps it out of the shell history:
+
+```bash
+read -rs EDIT_PASSWORD && export EDIT_PASSWORD
+SESSION_COOKIE_SECURE=0 python wsgi.py         # plain HTTP, so no secure-only cookie
 ```
 
 ## Run with Docker
@@ -68,10 +76,41 @@ All settings come from environment variables. No secrets are in the code or the 
 | `APP_NAME` | `QualityTrack` | Name shown in the header |
 | `WEB_CONCURRENCY` | `2` | Number of gunicorn workers |
 | `SECRET_KEY` | random per process | Signs the session cookie (and so the CSRF token). **Set it in production** as a secret env var, or sessions break on every restart |
+| `EDIT_PASSWORD` | empty | Unlocks Edit Mode (see [View Mode and Edit Mode](#view-mode-and-edit-mode)). At least 12 characters; missing or shorter = everybody can only view. **Secret**: set it only as a secret env var, never in a file or the repository |
 | `SEED_DEMO` | `0` | `1` = add the fictional DentEase demo project at start-up if it is missing (see [Demo data](#demo-data-dentease)). Set it back to `0` once seeded |
 | `SESSION_COOKIE_SECURE` | `1` | Send the session cookie over HTTPS only. Use `0` only for local plain-HTTP runs |
 
+## View Mode and Edit Mode
+
+Everybody who can reach the app can **read** every page. **Changing** anything needs the edit
+password. The badge at the top of every page says which mode the browser is in. There are no
+user accounts and no new tables; the code is in `app/access.py`.
+
+- **Checked on the server, for every route.** One check runs before every request and refuses
+  each POST, PUT, PATCH or DELETE without Edit Mode (403). It looks at the method, not at a
+  list of pages, so a new route is protected too. Hiding the buttons is only for clarity.
+- **Closed by default.** No password, or one shorter than 12 characters: nobody can edit.
+- **Password guessing.** After 5 wrong passwords in 15 minutes a client address must wait (429);
+  after 100 from all addresses together, everybody must. Open Edit Mode sessions keep working.
+- **Session.** Edit Mode ends after 4 hours, on "Log out", and everywhere at once when the
+  password or `SECRET_KEY` changes. Unlocking starts a new session with a new CSRF token. The
+  cookie is signed, `HttpOnly`, `Secure` and `SameSite=Lax`, and never holds the password.
+- **CSRF protection is unchanged** and also covers the unlock and log-out forms.
+
+Known limits (decisions for a class demo):
+
+- One shared password: no separate users or roles, and no record of who changed what.
+- Everything in the database can be read by everybody. Enter only fictional data.
+- The guess counter is in memory: each of the 2 workers counts for itself (so 10 tries per
+  address, not 5) and a restart clears it. If the proxy in front hides the visitors' addresses,
+  they share one counter, and one person's wrong guesses make the others wait.
+- "Log out" clears the cookie in that browser. A stolen copy of the cookie works until its
+  4 hours end or the password changes.
+- The limit covers password guesses only. It is no protection against floods of requests.
+
 ## Endpoints
+
+Every path that changes data needs Edit Mode; its form redirects to `/unlock` otherwise.
 
 | Path | Purpose |
 | --- | --- |
@@ -96,6 +135,7 @@ All settings come from environment variables. No secrets are in the code or the 
 | `/sprints/<id>/board` | Live sprint board: columns Waiting for tests / Failed / Verified and the sprint progress (FR-22, FR-23) |
 | `/projects/<id>/board` | Opens the board of the project's active sprint |
 | `/projects/<id>/traceability` | Epic → requirement → test case → latest run → step results |
+| `/unlock`, `/lock` | Switch to Edit Mode with the password; log out again |
 | `/healthz` | Liveness: always 200 while the process runs |
 | `/readyz` | Readiness: 200 when the database answers, 503 when it does not (never shows its URL) |
 
@@ -159,7 +199,7 @@ Known limits (decisions, not bugs):
 - The latest run decides a test's status even if steps were changed after it; the pages warn "run the test again" in that case.
 - A closed sprint shows the current status of its requirements, not a snapshot from the day it closed.
 - A test can run only when it has steps and its epic is not archived.
-- Who ran a test is a typed name ("Run by"); there are no user accounts (roles are an optional feature).
+- Who ran a test is a typed name ("Run by"); there are no user accounts (roles are an optional feature), only the shared edit password.
 - The duplicate-run key lives in the browser session, so two different browsers sending at the same moment both save a run (both are real runs).
 
 ## Demo data (DentEase)

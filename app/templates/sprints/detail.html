@@ -8,10 +8,10 @@
     <h1>{{ sprint.name }} <span class="state state-{{ sprint.state|lower }}">{{ sprint.state }}</span></h1>
     <div class="row">
       <a class="button secondary" href="{{ url_for('board.sprint_board', sprint_id=sprint.id) }}">{{ icon("board") }}Board</a>
-      {% if sprint.state != "Closed" %}
+      {% if can_edit() and sprint.state != "Closed" %}
         <a class="button secondary" href="{{ url_for('sprints.edit', sprint_id=sprint.id) }}">Edit</a>
       {% endif %}
-      {% if next_state and not state_blocked %}
+      {% if can_edit() and next_state and not state_blocked %}
         <a class="button" href="{{ url_for('sprints.change_state', sprint_id=sprint.id, to=next_state) }}">{{ transitions[(sprint.state, next_state)] }} sprint</a>
       {% endif %}
     </div>
@@ -29,7 +29,7 @@
       </ol>
     </dd>
   </dl>
-  {% if state_blocked %}
+  {% if can_edit() and state_blocked %}
     <p class="note" role="note">To {{ transitions[(sprint.state, next_state)]|lower }} this sprint: {{ state_blocked }}</p>
   {% endif %}
   {% if sprint.state == "Closed" %}
@@ -57,10 +57,10 @@
       </tbody>
     </table>
   {% else %}
-    <p class="empty">No requirements in this sprint yet.{% if sprint.state != "Closed" %} Pick them from the list below.{% endif %}</p>
+    <p class="empty">No requirements in this sprint yet.{% if can_edit() and sprint.state != "Closed" %} Pick them from the list below.{% endif %}</p>
   {% endif %}
 
-  {% if sprint.state != "Closed" %}
+  {% if can_edit() and sprint.state != "Closed" %}
     <h3 id="add">Add requirements</h3>
     {% if add_error %}<p class="error" role="alert">{{ add_error }}</p>{% endif %}
     {% if addable %}

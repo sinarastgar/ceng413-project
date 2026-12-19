@@ -61,6 +61,18 @@
     <div class="workspace">
       <header class="topbar">
         <nav class="crumbs" aria-label="Breadcrumb">{% block crumbs %}{% endblock %}</nav>
+        <div class="mode">
+          {% if can_edit() %}
+            <span class="mode-badge mode-edit">Edit Mode</span>
+            <form method="post" action="{{ url_for('access.lock') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link">Log out</button>
+            </form>
+          {% else %}
+            <span class="mode-badge mode-view">View Mode</span>
+            {% if endpoint != "access.unlock" %}<a href="{{ url_for('access.unlock', next=request.full_path.rstrip('?') if request.method == 'GET' else '/') }}">Edit</a>{% endif %}
+          {% endif %}
+        </div>
       </header>
       <main id="main" class="page" tabindex="-1">
         {% with messages = get_flashed_messages() %}

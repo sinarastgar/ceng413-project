@@ -8,7 +8,7 @@
       <h1>{{ "Archived projects" if show_archived else "Projects" }}</h1>
       <p class="page-sub">Each project holds epics, requirements, test cases and sprints. Its status is worked out from the latest test runs.</p>
     </div>
-    <a class="button" href="{{ url_for('projects.create') }}">New project</a>
+    {% if can_edit() %}<a class="button" href="{{ url_for('projects.create') }}">New project</a>{% endif %}
   </div>
   <p>
     {% if show_archived %}<a href="{{ url_for('projects.index') }}">Show active projects</a>
@@ -36,7 +36,7 @@
   {% else %}
     <div class="empty">
       <p>{{ "No archived projects." if show_archived else "No projects yet. A project is the product you are testing, such as a booking app." }}</p>
-      {% if not show_archived %}<a class="button" href="{{ url_for('projects.create') }}">Create the first project</a>{% endif %}
+      {% if can_edit() and not show_archived %}<a class="button" href="{{ url_for('projects.create') }}">Create the first project</a>{% endif %}
     </div>
   {% endif %}
 {% endblock %}

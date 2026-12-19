@@ -8,7 +8,7 @@
       <h1>Sprints</h1>
       <p class="page-sub">A sprint moves from Planned to Active to Closed. Only one sprint can be active at a time.</p>
     </div>
-    {% if not project.archived %}
+    {% if can_edit() and not project.archived %}
       <a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">New sprint</a>
     {% endif %}
   </div>
@@ -37,7 +37,7 @@
   {% else %}
     <div class="empty">
       <p>No sprints yet.{% if not project.archived %} A sprint is a time box: add the requirements to deliver in it, then follow them on its board.{% endif %}</p>
-      {% if not project.archived %}<a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">Plan the first sprint</a>{% endif %}
+      {% if can_edit() and not project.archived %}<a class="button" href="{{ url_for('sprints.create', project_id=project.id) }}">Plan the first sprint</a>{% endif %}
     </div>
   {% endif %}
 {% endblock %}

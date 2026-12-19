@@ -8,7 +8,7 @@
       <h1>Requirements</h1>
       <p class="page-sub">Each status comes from the latest run of the requirement's linked tests.</p>
     </div>
-    <a class="button" href="{{ url_for('requirements.create', project_id=project.id) }}">New requirement</a>
+    {% if can_edit() %}<a class="button" href="{{ url_for('requirements.create', project_id=project.id) }}">New requirement</a>{% endif %}
   </div>
 
   {# FR-07: a GET form, so a filtered list has its own URL and needs no CSRF token #}
@@ -82,7 +82,7 @@
   {% else %}
     <div class="empty">
       <p>No requirements yet. A requirement says what the product must do, with acceptance criteria a tester can check.</p>
-      <a class="button" href="{{ url_for('requirements.create', project_id=project.id) }}">Write the first requirement</a>
+      {% if can_edit() %}<a class="button" href="{{ url_for('requirements.create', project_id=project.id) }}">Write the first requirement</a>{% endif %}
     </div>
   {% endif %}
 {% endblock %}

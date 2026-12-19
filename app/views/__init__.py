@@ -62,6 +62,7 @@ def register_views(app: Flask) -> None:
         return f"{value.day} {value:%b %Y}" if value else "—"
 
     @app.errorhandler(400)
+    @app.errorhandler(403)
     @app.errorhandler(404)
     @app.errorhandler(409)
     def http_error(error):

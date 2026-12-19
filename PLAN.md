@@ -274,7 +274,20 @@ before anything was changed. Root causes and before/after results: [AI-LOG.md](A
 ### Before handing in
 
 - [x] Fixes live, CI green, pod healthy (18 Dec 2026)
-- [ ] The instructor can open the repo (it is private)
-- [ ] Screenshot of the green pipeline, slides, two rehearsals (section 5)
+- [x] The instructor can open the repo (public since 19 Dec 2026)
+- [ ] Screenshot of the green pipeline, two rehearsals (section 5)
 - [ ] I can explain every line (section 4)
-- [ ] Public web access still off
+- [ ] Public web address: only after View Mode / Edit Mode is live and `EDIT_PASSWORD` is set
+  (section 12)
+
+## 12. View Mode and Edit Mode (19 Dec 2026)
+
+Why: a public web address without any login would let everybody change the data. The platform
+offers no login for this project, so the app checks it itself. Reading stays open.
+
+- [x] One check for every request; closed when the password is missing or short
+- [x] Guess limit, 4-hour sessions, log out, mode badge on every page
+- [x] 35 new tests; all FR tests run unchanged in Edit Mode. No migration, no new dependency
+- [ ] Committed and pushed, built, deployed (each with the student's approval)
+- [ ] `EDIT_PASSWORD` set by the student as a secret on VibeHub; live site shows View Mode
+- [ ] Public web address switched on by the student

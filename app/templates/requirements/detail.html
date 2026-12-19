@@ -6,7 +6,7 @@
 {% block content %}
   <div class="page-head">
     <h1><span class="code">{{ requirement.code }}</span> {{ requirement.title }}</h1>
-    <a class="button secondary" href="{{ url_for('requirements.edit', requirement_id=requirement.id) }}">Edit requirement</a>
+    {% if can_edit() %}<a class="button secondary" href="{{ url_for('requirements.edit', requirement_id=requirement.id) }}">Edit requirement</a>{% endif %}
   </div>
 
   <dl class="facts">
@@ -34,7 +34,7 @@
   {# FR-08: the tests linked to this requirement and the status of their latest run #}
   <div class="section-head">
     <h2>Linked tests</h2>
-    {% if not requirement.epic.archived %}
+    {% if can_edit() and not requirement.epic.archived %}
       <a class="button" href="{{ url_for('testcases.create', requirement_id=requirement.id) }}">New test case</a>
     {% endif %}
   </div>

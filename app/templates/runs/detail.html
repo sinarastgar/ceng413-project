@@ -4,7 +4,7 @@
 {% block content %}
   <div class="page-head">
     <h1>Run #{{ number }} {{ status_badge(run.status) }}</h1>
-    {% if not requirement.epic.archived and case.steps %}
+    {% if can_edit() and not requirement.epic.archived and case.steps %}
       <a class="button" href="{{ url_for('runs.new', case_id=case.id) }}">{{ icon("play") }}Run again</a>
     {% endif %}
   </div>

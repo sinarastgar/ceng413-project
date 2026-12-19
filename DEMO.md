@@ -18,7 +18,10 @@ in it are made up.
    - **Tab A** for the work (requirement, test, run).
    - **Tab B** on the DentEase board (Projects → DentEase → **Board**). It refreshes itself
      every 5 seconds.
-3. Rehearse on a local copy. The live demo adds `FR-16` to DentEase; if `FR-16` already
+3. Switch tab A to **Edit Mode**: **Edit** at the top right, then the edit password. Do it
+   before sharing the screen. It lasts 4 hours. Tab B can show View Mode if it is opened in a
+   private window, which is what visitors see.
+4. Rehearse on a local copy. The live demo adds `FR-16` to DentEase; if `FR-16` already
    exists from a rehearsal on the same database, use the next free code (the form suggests it).
 
 ## Part 1 · The picture so far (1 minute)
@@ -51,14 +54,19 @@ in it are made up.
    `tests/test_status.py`. FR-15 *Notification preferences* has no tests, so it stays
    *Waiting for tests*: a requirement without tests is never verified.
 2. The GitHub Actions run and the VibeHub build: secret scan, SAST, dependency scan, image
-   scan, all green. 317 automated tests run in the pipeline, including the demo seed
+   scan, all green. 352 automated tests run in the pipeline, including the demo seed
    (`tests/test_demo.py`); 4 more send parallel requests to a local PostgreSQL
    (`tests/test_concurrency.py`).
 3. Safety: editing steps never changes earlier runs; a run is refused (409) if its steps changed
    while it was being filled in; CSRF protection on every form.
+4. Access: in a private window the pages say **View Mode** and have no edit buttons. The server
+   itself refuses changes without the edit password (`tests/test_access.py` sends every POST
+   route directly and compares the database before and after).
 
 ## If something goes wrong
 
+- The buttons are gone, or "You are in View Mode": Edit Mode has ended. Choose **Edit** and
+  enter the password again.
 - The board does not change: wait 5 seconds or reload tab B (it also refreshes when the tab
   becomes visible again).
 - "This run was already saved": the Save button was pressed twice; only one run was stored.
